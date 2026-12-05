@@ -1,7 +1,17 @@
 {
-  "updatedAt": "2026-11-28T22:15:53.117108+00:00",
+  "updatedAt": "2026-12-05T22:30:02.370972+00:00",
   "source": "https://api.github.com/repos/Tomo271828/TomoLibrary/commits?sha=main&per_page=100",
   "commits": [
+    {
+      "message": "SAISの例外処理を追加＋int型配列対応LCP追加＋セグメントツリーのテンプレートにint型のバージョンを追加",
+      "date": "2026-11-29T12:40:17Z",
+      "url": "https://github.com/Tomo271828/TomoLibrary/commit/7dee47c67e6e61101779ac6621e9af8702cba020"
+    },
+    {
+      "message": "ConvolutionFastの高速化＋LCPの仕様変更＋WildcardPatternMatchingの追加＋最長共通部分文字列の追加",
+      "date": "2026-11-29T06:33:20Z",
+      "url": "https://github.com/Tomo271828/TomoLibrary/commit/8565bc6920eedd87ee641a5e06b27d83796a6baa"
+    },
     {
       "message": "最小頂点被覆・最大独立集合追加と双対セグメントツリーのテンプレ追加",
       "date": "2026-10-29T10:27:39Z",

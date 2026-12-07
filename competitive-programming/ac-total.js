@@ -23,7 +23,9 @@
         const icpc = [
             { name: 'ICPC 2025 国内予選', acCount: 6 },
             { name: 'ICPC 2026 模擬国内予選', acCount: 5 },
-            { name: 'ICPC 2026 国内予選', acCount: 6 }
+            { name: 'ICPC 2026 国内予選', acCount: 6 },
+            { name: 'ICPC 2026 Asia Yokohama Regional Rehearsal', acCount: 4 },
+            { name: 'ICPC 2026 Asia Yokohama Regional', acCount: 5 }
         ];
         const entries = [...sites.sort((a, b) => b.acCount - a.acCount), ...icpc];
         if (entries.some(site => !Number.isSafeInteger(site.acCount) || site.acCount < 0)) {

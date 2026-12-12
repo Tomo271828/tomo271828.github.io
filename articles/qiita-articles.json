@@ -1,7 +1,22 @@
 {
   "user_id": "tomo0211goo",
-  "synced_at": "2026-12-09T03:04:47+00:00",
+  "synced_at": "2026-12-12T08:59:54+00:00",
   "items": [
+    {
+      "id": "dbe26c210bce7e1bbf67",
+      "title": "組合せゲームの用語を学ぶ【組合せゲーム24題】",
+      "url": "https://qiita.com/tomo0211goo/items/dbe26c210bce7e1bbf67",
+      "created_at": "2026-12-12T01:07:43+09:00",
+      "updated_at": "2026-12-12T14:37:01+09:00",
+      "tags": [
+        "AtCoder",
+        "競技プログラミング",
+        "競プロ",
+        "組合せゲーム理論",
+        "Nim"
+      ],
+      "excerpt": "本記事はKCS Advent Calendar 2026の12日目(シリーズ2)の記事です。\n11日目\n↑\nこの記事"
+    },
     {
       "id": "d8fbf2ad25d3b1913f38",
       "title": "Casual Game Jam 参加記",

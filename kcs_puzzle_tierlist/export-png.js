@@ -6,7 +6,7 @@ export async function safeImage(url,Factory=globalThis.Image) {
 }
 export function drawPosterText(ctx,text,x,y,width,height) {
   ctx.save();
-  const fontSize=width*(text.length>40?.06:.08),lineHeight=fontSize*1.25;
+  const fontSize=width*(text.length>40?.069:.092),lineHeight=fontSize*1.25;
   ctx.font=`800 ${fontSize}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.strokeStyle='#000';ctx.fillStyle='#fff';ctx.lineWidth=fontSize*.15;
   const lines=[];let line='';for(const char of text){if(line&&ctx.measureText(line+char).width>width*.92){lines.push(line);line='';}line+=char;}if(line)lines.push(line);
   const start=y+height*.6-(lines.length-1)*lineHeight/2;

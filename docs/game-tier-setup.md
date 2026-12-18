@@ -66,7 +66,7 @@ npx wrangler deploy
 
 - TierはSSS / SS / S / A / B / C / 未攻略の7段階。旧Dは未攻略へ移行。GamesのL列は `imageText`（画像上に表示する任意の文字、80文字以下）。文字は画像に焼き込まず独立保存し、カード・詳細・編集プレビュー・PNGで重ねて表示する。画像なしでも表示可能。移行スクリプト `node scripts/migrate-tier-sheet.js` はローカル秘密設定を利用して元データをgitignore対象のバックアップへ保存し、ヘッダ末尾への列追加とDの変換のみを行う。実行時は編集を停止する。
 
-- 編集フォームでPNG/JPG（10MB以下）を選択できる。ブラウザで長辺320px以下・データURL33,000文字以下のJPEGへ圧縮し、GamesのimageUrlセルに保存する。透過部分は白。元画像・ファイル名・メタデータは保持しない。既存のHTTPS画像URLも利用可能。画像は閲覧者全員へ配信されるため公開可能な画像のみ使う。大量の画像はSheetsの保存容量とAPI転送量を増やす。必要なら将来画像ストレージへ移行する。
+- 編集フォームでPNG/JPG（10MB以下）を選択できる。ブラウザで長辺900px以下（容量に応じて縮小）・データURL33,000文字以下のJPEGへ圧縮し、GamesのimageUrlセルに保存する。透過部分は白。元画像・ファイル名・メタデータは保持しない。既存のHTTPS画像URLも利用可能。画像は閲覧者全員へ配信されるため公開可能な画像のみ使う。大量の画像はSheetsの保存容量とAPI転送量を増やす。必要なら将来画像ストレージへ移行する。
 
 - 共有パスワードは本人確認ができず、漏えいした人は編集可能。漏えい時は直ちに `npx wrangler secret put EDIT_PASSWORD` でローテーションし編集者へ再共有する。サービスアカウント鍵も漏えいした場合はGoogle側で失効し再発行。
 - 認証失敗はIPごとに1分8回まで。インスタンス内メモリでの抑止であり、再起動・複数拠点でリセットされる。永続的・分散的な攻撃防止保証はない。規模が増えたら別途認証基盤を検討する。
@@ -83,3 +83,5 @@ npx wrangler deploy
 - [Google OAuth サービスアカウント](https://developers.google.com/identity/protocols/oauth2/service-account)
 - [Sheets ValueInputOption RAW](https://developers.google.com/workspace/sheets/api/reference/rest/v4/ValueInputOption)
 - [Sheets Usage Limits](https://developers.google.com/workspace/sheets/api/limits)
+
+表示レイアウトは各Tier高さ900px、画像600×900pxの横一列で余白なし。収まらない画像は行内で横スクロールする。文字は画像高さ60%の位置に白塗り・黒縁取りで配置し、指定文字が空欄ならゲーム名を表示。PNGは同じ縦横比を1/4に縮小し、全件出力のため8枚ごとに折り返す。既存の圧縮画像の元解像度は復元できないため、高画質が必要なら元画像を再選択する。

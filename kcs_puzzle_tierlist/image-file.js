@@ -9,13 +9,16 @@ export async function prepareImage(file) {
   const bitmap=await createImageBitmap(file);
   try {
     if(!bitmap.width||!bitmap.height||bitmap.width*bitmap.height>40000000) throw new Error('画像の寸法が大きすぎるか不正です。');
-    const scale=Math.min(1,320/Math.max(bitmap.width,bitmap.height));
-    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-    const ctx=canvas.getContext('2d');if(!ctx) throw new Error('画像の変換を利用できません。');
-    ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
-    for(const quality of [.85,.7,.55,.4,.25,.1]) {
-      const data=canvas.toDataURL('image/jpeg',quality);
-      if(data.startsWith('data:image/jpeg;base64,')&&data.length<=maxImageDataLength) return data;
+    const canvas=document.createElement('canvas');
+    for(const dimension of [900,720,540,320]) {
+      const scale=Math.min(1,dimension/Math.max(bitmap.width,bitmap.height));
+      canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+      const ctx=canvas.getContext('2d');if(!ctx) throw new Error('画像の変換を利用できません。');
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+      for(const quality of [.85,.7,.55,.4,.25,.1]) {
+        const data=canvas.toDataURL('image/jpeg',quality);
+        if(data.startsWith('data:image/jpeg;base64,')&&data.length<=maxImageDataLength) return data;
+      }
     }
     throw new Error('画像を保存サイズまで縮小できませんでした。小さい画像を選択してください。');
   }finally{bitmap.close();}

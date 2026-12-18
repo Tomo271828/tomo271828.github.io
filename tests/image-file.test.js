@@ -14,12 +14,12 @@ test('only bounded JPEG data URLs and HTTPS URLs are accepted for stored images'
     assert.throws(()=>validate({imageUrl,expectedRevision:1},true));
   }
 });
-test('raster conversion fits 320px, compresses, flattens transparency and releases bitmap',async()=>{
+test('raster conversion fits 900px, compresses, flattens transparency and releases bitmap',async()=>{
   const previousDocument=globalThis.document,previousBitmap=globalThis.createImageBitmap;
   let closed=false,white=false,calls=0;
   const bitmap={width:1920,height:1080,close(){closed=true;}};
   const canvas={getContext(){return {set fillStyle(value){white=value==='#fff';},fillRect(){},drawImage(){}};},toDataURL(type){assert.equal(type,'image/jpeg');return ++calls===1?'x'.repeat(maxImageDataLength+1):'data:image/jpeg;base64,/9j/ANn/2Q==';}};
   globalThis.createImageBitmap=async()=>bitmap;globalThis.document={createElement(){return canvas;}};
-  try {assert.ok((await prepareImage({type:'image/png',size:100})).startsWith('data:image/jpeg;'));assert.equal(canvas.width,320);assert.equal(canvas.height,180);assert.ok(white);assert.ok(closed);assert.equal(calls,2);}
+  try {assert.ok((await prepareImage({type:'image/png',size:100})).startsWith('data:image/jpeg;'));assert.equal(canvas.width,900);assert.equal(canvas.height,506);assert.ok(white);assert.ok(closed);assert.equal(calls,2);}
   finally{globalThis.document=previousDocument;globalThis.createImageBitmap=previousBitmap;}
 });

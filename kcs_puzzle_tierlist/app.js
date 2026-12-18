@@ -1,26 +1,39 @@
 import {config,tiers} from './config.js';
 import {request,login,logout,editing} from './api.js';
-import {normalizedName,ordered} from './model.js';
+import {normalizedName,ordered,imageLibrary} from './model.js';
 import {exportPng} from './export-png.js';
 import {prepareImage} from './image-file.js';
 const $=id=>document.getElementById('tier-'+id);
-let games=[],loaded=false,busy=false,selected=null,dirty=false,dialogKind='',dragId=null;
+let games=[],loaded=false,busy=false,selected=null,dirty=false,dialogKind='',dragId=null,dragTemplateId=null;
 const notify=message=>{$('status').textContent=message;};
 function el(tag,text,cls) {const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;}
 function image(url,name) {const placeholder=el('span','◇','tier-placeholder');placeholder.setAttribute('aria-label',name+'の画像なし');if(!url)return placeholder;const img=el('img');img.alt=name;img.src=url;img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.replaceWith(placeholder);return img;}
 function cover(url,name,text='') {const frame=el('div',undefined,'tier-cover');frame.append(image(url,name));if(text){const caption=el('span',text,'tier-image-text');if(text.length>40)caption.classList.add('tier-image-text-long');frame.append(caption);}return frame;}
 function render() {
   $('auth').textContent=editing()?'編集モード終了':'編集モード';$('add').hidden=!editing()||!loaded;
-  $('count').textContent=`全 ${games.length} ゲーム`;$('board').replaceChildren();if(!loaded)return;
+  $('count').textContent=`全 ${games.length} ゲーム`;$('board').replaceChildren();renderLibrary();if(!loaded)return;
   const query=$('query').value.toLocaleLowerCase();
   if(!games.length)$('board').append(el('p','ゲームはまだ登録されていません。編集モードで追加できます。'));
   for(const tier of tiers) {
     const group=ordered(games).filter(g=>g.tier===tier.label&&(g.name+' '+g.note).toLocaleLowerCase().includes(query));
     const row=el('section',undefined,'tier-row'),label=el('div',tier.label,'tier-label');label.style.background=tier.color;label.append(el('small',`${group.length} 件`));
-    const cards=el('div',undefined,'tier-cards');cards.tabIndex=0;cards.setAttribute('aria-label',`${tier.label} のゲーム（横スクロール）`);
+    const cards=el('div',undefined,'tier-cards');cards.setAttribute('aria-label',`${tier.label} のゲーム`);
     for(const g of group) {const card=el('button',undefined,'tier-card');card.type='button';card.setAttribute('aria-label',g.name);card.title=g.name;card.append(cover(g.imageUrl,g.name,g.imageText));card.onclick=()=>openGame(g);card.draggable=editing();card.addEventListener('dragstart',e=>{dragId=g.id;e.dataTransfer.setData('text/plain',g.id);});card.addEventListener('dragend',()=>dragId=null);cards.append(card);}
     if(!group.length)cards.append(el('p',query?'一致するゲームはありません':'まだゲームがありません'));
-    row.append(label,cards);row.ondragover=e=>{if(editing()&&dragId)e.preventDefault();};row.ondrop=e=>{e.preventDefault();const game=games.find(g=>g.id===dragId);if(editing()&&game&&game.tier!==tier.label) mutate('/games/'+game.id,'PATCH',{tier:tier.label,expectedRevision:game.revision});};$('board').append(row);
+    row.append(label,cards);row.ondragover=e=>{if(editing()&&!busy&&(dragId||dragTemplateId)){e.preventDefault();e.dataTransfer.dropEffect=dragTemplateId?'copy':'move';row.classList.add('tier-drop-target');}};row.ondragleave=e=>{if(!row.contains(e.relatedTarget))row.classList.remove('tier-drop-target');};row.ondrop=e=>{e.preventDefault();row.classList.remove('tier-drop-target');if(!editing()||busy)return;if(dragTemplateId){const sourceId=dragTemplateId;dragTemplateId=null;mutate('/games/'+sourceId+'/copy','POST',{tier:tier.label});return;}const game=games.find(g=>g.id===dragId);dragId=null;if(game&&game.tier!==tier.label) mutate('/games/'+game.id,'PATCH',{tier:tier.label,expectedRevision:game.revision});};$('board').append(row);
+  }
+}
+function renderLibrary() {
+  const items=imageLibrary(games);$('library-items').replaceChildren();$('library-summary').textContent=`ゲームの画像一覧（${items.length}種類）`;
+  $('library-help').textContent=editing()?'画像をTierへドラッグすると、同じゲーム名・画像のカードを追加します。移動先を選んで「追加」でも登録できます。':'編集モードで画像をTierへドラッグして追加できます。';
+  if(!items.length)$('library-items').append(el('p',loaded?'登録済みの画像はありません。':'画像一覧を取得できていません。'));
+  for(const game of items){
+    const tile=el('div',undefined,'tier-library-tile'),button=el('button',undefined,'tier-library-image');button.type='button';button.title=game.name;button.setAttribute('aria-label',game.name);button.append(cover(game.imageUrl,game.name));button.onclick=()=>openGame(game);button.draggable=editing();
+    button.ondragstart=e=>{if(!editing()||busy){e.preventDefault();return;}dragId=null;dragTemplateId=game.id;e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('text/plain',game.id);};
+    button.ondragend=()=>{dragTemplateId=null;document.querySelectorAll('.tier-drop-target').forEach(row=>row.classList.remove('tier-drop-target'));};
+    tile.append(button,el('span',game.name));
+    if(editing()){const select=el('select');select.setAttribute('aria-label',`${game.name} の追加先Tier`);for(const tier of tiers){const option=el('option',tier.label);option.value=tier.label;select.append(option);}select.value='未攻略';const add=el('button','追加');add.type='button';add.onclick=()=>mutate('/games/'+game.id+'/copy','POST',{tier:select.value});tile.append(select,add);}
+    $('library-items').append(tile);
   }
 }
 async function refresh() {
@@ -79,7 +92,7 @@ $('form').oninput=()=>dirty=true;
 $('form').onsubmit=async e=>{e.preventDefault();if(busy)return;const data=Object.fromEntries(new FormData(e.target));
   if(dialogKind==='auth'){try{await login(data.password);$('dialog').close();$('fields').replaceChildren();dirty=false;render();notify('編集モードになりました。');}catch(error){alert(error.message);}return;}
   data.imageUrl=$('form').tierImageValue();
-  if(games.some(g=>g.id!==selected?.id&&normalizedName(g.name)===normalizedName(data.name))){alert('同名のゲームがあります。機種・バージョンを名前に加えてください。');return;}
+  if((!selected||normalizedName(selected.name)!==normalizedName(data.name))&&games.some(g=>g.id!==selected?.id&&normalizedName(g.name)===normalizedName(data.name))){alert('同名のゲームがあります。機種・バージョンを名前に加えてください。');return;}
   if(selected)data.expectedRevision=selected.revision;await mutate(selected?'/games/'+selected.id:'/games',selected?'PATCH':'POST',data);
 };
 $('dialog').addEventListener('close',()=>{if(dialogKind==='auth')$('fields').replaceChildren();});

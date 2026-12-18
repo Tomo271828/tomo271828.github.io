@@ -18,3 +18,15 @@
 .tier-app form .tier-image-text{font-size:9.2cqw}
 .tier-app form .tier-image-text-long{font-size:6.9cqw}
 @media(max-width:600px){.tier-row{grid-template-columns:64px minmax(0,1fr)}.tier-label{font-size:18px}}
+/* Keep each poster 120x180; add rows as the available width fills. */
+.tier-row{height:auto;min-height:180px;overflow:visible}
+.tier-cards{height:auto;min-height:180px;flex-flow:row wrap;align-content:flex-start;overflow:visible}
+.tier-drop-target{outline:3px solid #85bfff;outline-offset:-3px}
+#tier-library{margin-top:24px;padding:16px;border:1px solid #6b7d90;border-radius:8px}
+#tier-library summary{cursor:pointer;font-weight:700}
+.tier-library-items{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.tier-library-tile{width:120px;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere;font-size:13px}
+.tier-app .tier-library-image{width:120px;height:180px;padding:0;border:0;border-radius:0}
+.tier-library-image[draggable=true]{cursor:grab}
+.tier-library-tile select,.tier-library-tile>button{max-width:100%;font-size:13px}
+@media(max-width:220px){.tier-app .tier-card{flex-basis:100%;width:100%;height:auto;aspect-ratio:2/3}}

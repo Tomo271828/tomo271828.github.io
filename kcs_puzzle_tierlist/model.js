@@ -29,7 +29,7 @@ export function validate(input, patch=false) {
 }
 export const normalizedName = name=>name.trim().normalize('NFKC').toLocaleLowerCase('ja');
 export function ordered(games) {return [...games].filter(g=>!g.deletedAt).sort((a,b)=>tiers.findIndex(t=>t.label===a.tier)-tiers.findIndex(t=>t.label===b.tier)||a.sortOrder-b.sortOrder||a.createdAt.localeCompare(b.createdAt)||a.id.localeCompare(b.id));}
-export function change(games,method,id,input) {
+export function change(games,method,id,input,allowDuplicate=false) {
   const now=new Date().toISOString();
   const before=games.find(g=>g.id===id&&!g.deletedAt);
   if(method!=='POST'&&!before) fail(404,'NOT_FOUND','ゲームが見つかりません。');
@@ -42,9 +42,20 @@ export function change(games,method,id,input) {
   const after={...(before??{id:crypto.randomUUID(),createdAt:now,deletedAt:''}),...fields,updatedAt:now,revision:(before?.revision??0)+1};
   if(method==='DELETE') after.deletedAt=now;
   else {
-    if(games.some(g=>!g.deletedAt&&g.id!==id&&normalizedName(g.name)===normalizedName(after.name))) fail(409,'DUPLICATE','同名のゲームがあります。機種・バージョンを名前に加えてください。');
+    const nameChanged=!before||normalizedName(before.name)!==normalizedName(after.name);
+    if(nameChanged&&!allowDuplicate&&games.some(g=>!g.deletedAt&&g.id!==id&&normalizedName(g.name)===normalizedName(after.name))) fail(409,'DUPLICATE','同名のゲームがあります。機種・バージョンを名前に加えてください。');
     if(!before||before.tier!==after.tier) after.sortOrder=Math.max(0,...games.filter(g=>!g.deletedAt&&g.tier===after.tier).map(g=>g.sortOrder))+1;
   }
   return {before,after,action:method==='POST'?'ADD':method==='DELETE'?'DELETE':before.tier!==after.tier?'MOVE':'UPDATE'};
 }
 export function publicGame(g) {const {deletedAt,...result}=g;return result;}
+export function copyGame(games,id,input) {
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>k!=='tier')) fail(400,'VALIDATION','追加先のTierのみ指定してください。');
+  const source=games.find(g=>g.id===id&&!g.deletedAt&&g.imageUrl);
+  if(!source) fail(404,'NOT_FOUND','元の画像が見つかりません。最新データを読み込んでください。');
+  return change(games,'POST',undefined,{name:source.name,imageUrl:source.imageUrl,tier:input.tier,imageText:'',note:'',editorName:''},true);
+}
+export function imageLibrary(games) {
+  const unique=new Map();for(const game of games)if(!game.deletedAt&&game.imageUrl&&!unique.has(game.imageUrl))unique.set(game.imageUrl,game);
+  return [...unique.values()].sort((a,b)=>a.name.localeCompare(b.name,'ja'));
+}

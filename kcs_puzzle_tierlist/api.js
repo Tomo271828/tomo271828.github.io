@@ -1,5 +1,5 @@
 import {config} from './config.js';
-import {ApiError,change,ordered,publicGame} from './model.js';
+import {ApiError,change,copyGame,ordered,publicGame} from './model.js';
 let password='';
 export const editing=()=>Boolean(password);
 export const logout=()=>{password='';};
@@ -9,7 +9,7 @@ export async function request(path,method='GET',data) {
     const games=JSON.parse(localStorage.getItem('tier-mock-games')??'[]');
     if(method==='GET') return {games:ordered(games).map(publicGame),fetchedAt:new Date().toISOString()};
     if(!password) throw new Error('編集認証が必要です。');
-    const update=change(games,method,path.split('/')[2],data);
+    const update=path.endsWith('/copy')&&method==='POST'?copyGame(games,path.split('/')[2],data):change(games,method,path.split('/')[2],data);
     const index=games.findIndex(g=>g.id===update.after.id);
     if(index<0) games.push(update.after);else games[index]=update.after;
     localStorage.setItem('tier-mock-games',JSON.stringify(games));return publicGame(update.after);

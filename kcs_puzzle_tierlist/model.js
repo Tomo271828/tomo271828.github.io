@@ -1,15 +1,15 @@
 import {tiers} from './config.js';
 import {maxImageDataLength} from './image-file.js';
-export const columns = ['id','name','tier','sortOrder','imageUrl','note','editorName','createdAt','updatedAt','revision','deletedAt'];
+export const columns = ['id','name','tier','sortOrder','imageUrl','note','editorName','createdAt','updatedAt','revision','deletedAt','imageText'];
 export const historyColumns = ['timestamp','action','gameId','gameName','editorName','beforeJson','afterJson'];
 export class ApiError extends Error { constructor(status,code,message) {super(message);this.status=status;this.code=code;} }
 export function fail(status,code,message) {throw new ApiError(status,code,message);}
 export function validate(input, patch=false) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) fail(400,'VALIDATION','入力形式が不正です。');
-  const allowed=['name','tier','imageUrl','note','editorName',...(patch?['expectedRevision']:[])];
+  const allowed=['name','tier','imageUrl','imageText','note','editorName',...(patch?['expectedRevision']:[])];
   if(Object.keys(input).some(k=>!allowed.includes(k))) fail(400,'VALIDATION','不明な項目があります。');
   const result={};
-  for(const [key,max] of [['name',120],['tier',40],['imageUrl',maxImageDataLength],['note',1000],['editorName',40]]) {
+  for(const [key,max] of [['name',120],['tier',40],['imageUrl',maxImageDataLength],['imageText',80],['note',1000],['editorName',40]]) {
     if(!(key in input) && patch) continue;
     const value=input[key] ?? '';
     if(typeof value!=='string'||value.length>max) fail(400,'VALIDATION',`${key} の長さ・型が不正です。`);

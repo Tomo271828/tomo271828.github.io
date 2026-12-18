@@ -5,7 +5,18 @@ import {safeImage} from '../kcs_puzzle_tierlist/export-png.js';
 import {authenticate,equalSecret} from '../worker/game-tier-api/src/auth.ts';
 import worker from '../worker/game-tier-api/src/index.ts';
 import {parseRows} from '../worker/game-tier-api/src/sheets.ts';
+import {tiers} from '../kcs_puzzle_tierlist/config.js';
 const input={name:'Celeste',tier:'S',imageUrl:'',note:'=1+1',editorName:'Alice'};
+test('seven tiers and image captions are validated, stored and returned',()=>{
+  assert.deepEqual(tiers.map(t=>t.label),['SSS','SS','S','A','B','C','未攻略']);
+  for(const tier of tiers)assert.equal(validate({...input,tier:tier.label}).tier,tier.label);
+  assert.throws(()=>validate({...input,tier:'D'}));
+  assert.throws(()=>validate({...input,imageText:'x'.repeat(81)}));
+  const g=change([],'POST',undefined,{...input,imageText:'<テスト> 通常クリア'}).after;
+  assert.equal(publicGame(g).imageText,'<テスト> 通常クリア');
+  assert.equal(parseRows([columns,columns.map(k=>g[k])])[0].imageText,g.imageText);
+  assert.equal(change([g],'PATCH',g.id,{imageText:'',expectedRevision:1}).after.imageText,'');
+});
 test('validation rejects unsafe URLs, unknown fields, missing name, unknown tiers and overlong fields',()=>{
   for(const data of [{...input,imageUrl:'javascript:alert(1)'},{...input,imageUrl:'http://example.com'},{...input,tier:'X'},{...input,name:''},{...input,note:'x'.repeat(1001)},{...input,secret:'x'}])assert.throws(()=>validate(data));
   assert.equal(validate(input).note,'=1+1');

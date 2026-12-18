@@ -1,6 +1,6 @@
 import type {Env} from './auth.ts';
 import {columns,historyColumns,fail,validate} from '../../../kcs_puzzle_tierlist/model.js';
-export interface Game {id:string;name:string;tier:string;sortOrder:number;imageUrl:string;note:string;editorName:string;createdAt:string;updatedAt:string;revision:number;deletedAt:string;}
+export interface Game {id:string;name:string;tier:string;sortOrder:number;imageUrl:string;imageText:string;note:string;editorName:string;createdAt:string;updatedAt:string;revision:number;deletedAt:string;}
 const enc=new TextEncoder();
 function base64(bytes:Uint8Array) {return btoa(String.fromCharCode(...bytes)).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');}
 let cached:{email:string;token:string;until:number}|undefined;
@@ -29,13 +29,13 @@ export function parseRows(values:unknown[][],headers=columns):Game[] {
   if(!values[0]||JSON.stringify(values[0])!==JSON.stringify(headers)) fail(503,'SCHEMA','シートのヘッダが仕様と一致しません。');
   return values.slice(1).map(row=>{
     const g=Object.fromEntries(columns.map((k,i)=>[k,row[i]??''])) as unknown as Game;
-    validate({name:g.name,tier:g.tier,imageUrl:g.imageUrl,note:g.note,editorName:g.editorName});
+    validate({name:g.name,tier:g.tier,imageUrl:g.imageUrl,imageText:g.imageText,note:g.note,editorName:g.editorName});
     if(typeof g.id!=='string'||!/^[0-9a-f-]{36}$/i.test(g.id)||typeof g.sortOrder!=='number'||!Number.isFinite(g.sortOrder)||!Number.isInteger(g.revision)||g.revision<1||![g.createdAt,g.updatedAt].every(s=>typeof s==='string'&&Number.isFinite(Date.parse(s)))||typeof g.deletedAt!=='string'||(g.deletedAt&&!Number.isFinite(Date.parse(g.deletedAt)))) fail(503,'SCHEMA','シートのデータ形式が不正です。');
     return g;
   });
 }
 export async function read(env:Env) {
-  const data=await api(env,'Games!A:K?valueRenderOption=UNFORMATTED_VALUE');const games=parseRows(data.values??[]);
+  const data=await api(env,'Games!A:L?valueRenderOption=UNFORMATTED_VALUE');const games=parseRows(data.values??[]);
   if(new Set(games.map(g=>g.id)).size!==games.length) fail(503,'SCHEMA','IDが重複しています。');
   return games;
 }
@@ -43,8 +43,8 @@ export async function write(env:Env,games:Game[],change:{before?:Game;after:Game
   const history=await api(env,'History!A1:G1');
   if(JSON.stringify(history.values?.[0])!==JSON.stringify(historyColumns)) fail(503,'SCHEMA','Historyヘッダが不正です。');
   const g=change.after, row=columns.map(k=>g[k as keyof Game]);
-  if(change.before) await api(env,`Games!A${games.findIndex(x=>x.id===g.id)+2}:K${games.findIndex(x=>x.id===g.id)+2}?valueInputOption=RAW`,'PUT',{values:[row]});
-  else await api(env,'Games!A:K:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS','POST',{values:[row]});
+  if(change.before) await api(env,`Games!A${games.findIndex(x=>x.id===g.id)+2}:L${games.findIndex(x=>x.id===g.id)+2}?valueInputOption=RAW`,'PUT',{values:[row]});
+  else await api(env,'Games!A:L:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS','POST',{values:[row]});
   try {await api(env,'History!A:G:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS','POST',{values:[[g.updatedAt,change.action,g.id,g.name,g.editorName,JSON.stringify(change.before??null),JSON.stringify(g)]]});}
   catch {fail(503,'HISTORY_PARTIAL','ゲームは保存されましたが履歴追加に失敗しました。再取得して確認し、管理者へ連絡してください。');}
 }

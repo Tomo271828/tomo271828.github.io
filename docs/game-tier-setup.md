@@ -22,7 +22,7 @@
 Games A1:
 
 ```text
-id	name	tier	sortOrder	imageUrl	note	editorName	createdAt	updatedAt	revision	deletedAt
+id	name	tier	sortOrder	imageUrl	note	editorName	createdAt	updatedAt	revision	deletedAt	imageText
 ```
 
 History A1:
@@ -61,6 +61,8 @@ npx wrangler deploy
 未認証で一覧取得とPNG保存ができること、誤ったパスワードと直接の書き込みが401になることを確認。正しいパスワードで追加、編集、ドラッグ移動、フォームでTier変更、削除を試す。別ブラウザで更新して共有を確認。古いrevisionで409になること、GamesにdeletedAtが残りHistoryが増えることを確認。スマホ、キーボード、検索中の全件PNG、CORS非対応画像のフォールバックも確認する。Google認証・ネットワーク切断時はエラーと再読み込みになり、空の成功扱いにはならない。
 
 ## 運用・制約
+
+- TierはSSS / SS / S / A / B / C / 未攻略の7段階。旧Dは未攻略へ移行。GamesのL列は `imageText`（画像上に表示する任意の文字、80文字以下）。文字は画像に焼き込まず独立保存し、カード・詳細・編集プレビュー・PNGで重ねて表示する。画像なしでも表示可能。移行スクリプト `node scripts/migrate-tier-sheet.js` はローカル秘密設定を利用して元データをgitignore対象のバックアップへ保存し、ヘッダ末尾への列追加とDの変換のみを行う。実行時は編集を停止する。
 
 - 編集フォームでPNG/JPG（10MB以下）を選択できる。ブラウザで長辺320px以下・データURL33,000文字以下のJPEGへ圧縮し、GamesのimageUrlセルに保存する。透過部分は白。元画像・ファイル名・メタデータは保持しない。既存のHTTPS画像URLも利用可能。画像は閲覧者全員へ配信されるため公開可能な画像のみ使う。大量の画像はSheetsの保存容量とAPI転送量を増やす。必要なら将来画像ストレージへ移行する。
 

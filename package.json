@@ -1,1 +1,1 @@
-{"private":true,"type":"module","scripts":{"test":"node --test tests/*.test.js","check":"tsc -p tsconfig.json","build":"npm run check && node scripts/check-tier-build.js"},"devDependencies":{"typescript":"^5.9.3","wrangler":"^4.59.0"}}
+{"private":true,"type":"module","scripts":{"test":"node --test tests/*.test.js","check":"tsc -p tsconfig.json","build":"npm run check && node scripts/build-tier-assets.js && node scripts/check-tier-build.js"},"devDependencies":{"typescript":"^5.9.3","wrangler":"^4.59.0"}}

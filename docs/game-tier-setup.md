@@ -8,6 +8,8 @@
 
 ## ローカル確認
 
+フロントのJS/CSS変更後は `npm run build` を実行する。`kcs_puzzle_tierlist/assets/<内容ハッシュ>/` に依存モジュール一式を生成し、index.htmlをそのURLへ更新する。生成ファイルとindex.htmlもコミットする。HTMLとJSの更新タイミングが違っても古い設定と混ざらないよう、古いリリースフォルダは残す。Workerとテストは引き続き元の共有モジュールを使用する。
+
 ルートで `npm ci`、`npm test`、`npm run build`。既存サイトにはコンパイル工程がないため、buildは型チェックと静的配信ファイル確認。`python -m http.server 8000` を起動して `http://localhost:8000/kcs_puzzle_tierlist/` を開く。
 
 `kcs_puzzle_tierlist/config.js` は本番接続へ設定済み。ローカルで `mock: true` に変更するとモックを利用できる。画面にモックと表示され、任意の空でないパスワードで編集可能。データだけをlocalStorageの `tier-mock-games` に保存する。他のブラウザとは共有しない。編集パスワードは常にメモリのみ。モックを消すにはブラウザの開発者ツールでこのキーを削除。本番API失敗時にモックへ切り替える処理はない。

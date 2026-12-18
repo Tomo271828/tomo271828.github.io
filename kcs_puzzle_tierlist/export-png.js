@@ -32,7 +32,7 @@ export async function exportPng(games) {
         const scale=Math.max(cardW/img.width,cardH/img.height),sw=cardW/scale,sh=cardH/scale;
         ctx.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,x,cy,cardW,cardH);
       }catch {failed++;}}
-      drawPosterText(ctx,g.imageText||g.name,x,cy,cardW,cardH);
+      if(g.imageText) drawPosterText(ctx,g.imageText,x,cy,cardW,cardH);
     }y+=heights[n];
   }
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob) throw new Error('PNGの生成に失敗しました。');

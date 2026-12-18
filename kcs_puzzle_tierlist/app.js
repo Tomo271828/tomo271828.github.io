@@ -18,7 +18,7 @@ function render() {
     const group=ordered(games).filter(g=>g.tier===tier.label&&(g.name+' '+g.note).toLocaleLowerCase().includes(query));
     const row=el('section',undefined,'tier-row'),label=el('div',tier.label,'tier-label');label.style.background=tier.color;label.append(el('small',`${group.length} 件`));
     const cards=el('div',undefined,'tier-cards');cards.tabIndex=0;cards.setAttribute('aria-label',`${tier.label} のゲーム（横スクロール）`);
-    for(const g of group) {const card=el('button',undefined,'tier-card');card.type='button';card.setAttribute('aria-label',g.name);card.title=g.name;card.append(cover(g.imageUrl,g.name,g.imageText||g.name));card.onclick=()=>openGame(g);card.draggable=editing();card.addEventListener('dragstart',e=>{dragId=g.id;e.dataTransfer.setData('text/plain',g.id);});card.addEventListener('dragend',()=>dragId=null);cards.append(card);}
+    for(const g of group) {const card=el('button',undefined,'tier-card');card.type='button';card.setAttribute('aria-label',g.name);card.title=g.name;card.append(cover(g.imageUrl,g.name,g.imageText));card.onclick=()=>openGame(g);card.draggable=editing();card.addEventListener('dragstart',e=>{dragId=g.id;e.dataTransfer.setData('text/plain',g.id);});card.addEventListener('dragend',()=>dragId=null);cards.append(card);}
     if(!group.length)cards.append(el('p',query?'一致するゲームはありません':'まだゲームがありません'));
     row.append(label,cards);row.ondragover=e=>{if(editing()&&dragId)e.preventDefault();};row.ondrop=e=>{e.preventDefault();const game=games.find(g=>g.id===dragId);if(editing()&&game&&game.tier!==tier.label) mutate('/games/'+game.id,'PATCH',{tier:tier.label,expectedRevision:game.revision});};$('board').append(row);
   }

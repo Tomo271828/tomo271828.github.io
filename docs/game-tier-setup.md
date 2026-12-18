@@ -84,4 +84,4 @@ npx wrangler deploy
 - [Sheets ValueInputOption RAW](https://developers.google.com/workspace/sheets/api/reference/rest/v4/ValueInputOption)
 - [Sheets Usage Limits](https://developers.google.com/workspace/sheets/api/limits)
 
-表示レイアウトは各Tier高さ180px、画像120×180px（600×900の20%）の横一列で余白なし。収まらない画像は行内で横スクロールする。文字は画像高さ60%の位置に白塗り・黒縁取りで配置し、指定文字が空欄ならゲーム名を表示。PNGは同じ縦横比を1/5に縮小し、全件出力のため10枚ごとに折り返す。既存の圧縮画像の元解像度は復元できないため、高画質が必要なら元画像を再選択する。
+表示レイアウトは各Tier高さ180px、画像120×180px（600×900の20%）の横一列で余白なし。収まらない画像は行内で横スクロールする。文字は画像高さ60%の位置に白塗り・黒縁取りで配置し、指定文字が空欄なら画像上に文字を表示しない。PNGは同じ縦横比を1/5に縮小し、全件出力のため10枚ごとに折り返す。既存の圧縮画像の元解像度は復元できないため、高画質が必要なら元画像を再選択する。

@@ -26,7 +26,9 @@
 #tier-library summary{cursor:pointer;font-weight:700}
 .tier-library-items{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
 .tier-library-tile{width:120px;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere;font-size:13px}
-.tier-app .tier-library-image{width:120px;height:180px;padding:0;border:0;border-radius:0}
+.tier-app .tier-library-image{display:block;flex:0 0 180px;width:120px;height:180px;padding:0;border:0;border-radius:0;overflow:hidden}
+.tier-library-image .tier-cover{width:120px;height:180px}
+.tier-library-image img{display:block;width:120px;height:180px;max-width:100%;object-fit:cover;border-radius:0}
 .tier-library-image[draggable=true]{cursor:grab}
 .tier-library-tile select,.tier-library-tile>button{max-width:100%;font-size:13px}
 @media(max-width:220px){.tier-app .tier-card{flex-basis:100%;width:100%;height:auto;aspect-ratio:2/3}}

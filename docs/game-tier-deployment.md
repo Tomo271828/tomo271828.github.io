@@ -13,4 +13,6 @@ Googleの認証情報・対象シートID・ランダム生成した編集パス
 
 本番APIで認証確認、ゲーム追加、Tier移動、古いrevisionへの409、論理削除、誤パスワードへの401を確認。接続確認データは論理削除し、通常一覧は0件。Gamesの削除済み行とHistoryには接続テストが残る。Sheets読取はUNFORMATTED_VALUEを指定して数値列を保持する。
 
+GitHub mainへ実装を反映し、既存Pagesワークフローの成功を確認。公開URLからChromeで本番データを取得できること、モック表示でないこと、PNGダウンロードの完了を確認済み。
+
 Google/Cloudflareの設定変更・バックアップ・鍵のローテーション方法は game-tier-setup.md を参照。

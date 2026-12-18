@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>Game Difficulty Tier List</title><link rel="stylesheet" href="./style.css"></head>
+<body class="tier-app"><main><header><p class="tier-eyebrow">KCS · SHARED GAME COLLECTION</p><h1>Game Difficulty<br>Tier List<span>.</span></h1><p>みんなでつくる、ゲーム難易度の記録。</p><div id="tier-mode"></div></header>
+<div class="tier-toolbar"><button id="tier-refresh">更新</button><button id="tier-export">PNGとして保存</button><button id="tier-auth">編集モード</button><button id="tier-add" hidden>＋ ゲーム追加</button></div>
+<p class="tier-hint">PNGは検索条件にかかわらず全ゲームを出力します。</p><p id="tier-status" role="status" aria-live="polite"></p><button id="tier-retry" hidden>再読み込み</button>
+<div class="tier-search"><label for="tier-query">ゲームを検索</label><input id="tier-query" type="search" placeholder="ゲーム名・備考で絞り込み"><span id="tier-count"></span></div><div id="tier-board" aria-label="ゲーム難易度Tier表"></div>
+<footer>共通のTier表です。編集前に最新の情報へ更新してください。</footer></main>
+<dialog id="tier-dialog"><form id="tier-form"><h2 id="tier-form-title"></h2><div id="tier-fields"></div><div class="tier-toolbar"><button type="submit" id="tier-submit">保存</button><button type="button" id="tier-delete" hidden>削除</button><button type="button" id="tier-close">閉じる</button></div></form></dialog>
+<script type="module" src="./app.js"></script></body></html>

@@ -32,6 +32,11 @@ test('constant digest comparison, authentication and throttling',async()=>{
   for(let i=0;i<8;i++)assert.equal(await authenticate(new Request('https://api.test',{headers:{'CF-Connecting-IP':'test'}}),env),401);
   assert.equal(await authenticate(new Request('https://api.test',{headers:{'CF-Connecting-IP':'test'}}),env),429);
 });
+test('configured short passwords work; missing secrets remain unavailable',async()=>{
+  const request=new Request('https://api.test',{headers:{Authorization:'Bearer abc','CF-Connecting-IP':'short-password-test'}});
+  assert.equal(await authenticate(request,{EDIT_PASSWORD:'abc'}),200);
+  assert.equal(await authenticate(request,{EDIT_PASSWORD:''}),503);
+});
 test('direct writes require authentication; CORS does not authorize',async()=>{
   for(const [method,path] of [['POST','/api/games'],['PATCH','/api/games/11111111-1111-1111-1111-111111111111'],['DELETE','/api/games/11111111-1111-1111-1111-111111111111']]) {
     const r=await worker.fetch(new Request('https://api.test'+path,{method,headers:{Origin:'https://tomo271828.github.io'}}),{EDIT_PASSWORD:'test-only-long-password-123456',ALLOWED_ORIGIN:'https://tomo271828.github.io'});assert.equal(r.status,401);assert.equal(r.headers.get('Cache-Control'),'no-store');

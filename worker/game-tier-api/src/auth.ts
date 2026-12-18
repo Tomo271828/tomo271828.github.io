@@ -10,7 +10,7 @@ export async function authenticate(request:Request,env:Env) {
   const entry=attempts.get(key)??{count:0,until:now+60000};
   if(entry.count>=8) return 429;
   const value=request.headers.get('Authorization')??'';
-  if(!env.EDIT_PASSWORD||env.EDIT_PASSWORD.length<20) return 503;
+  if(!env.EDIT_PASSWORD) return 503;
   if(!value.startsWith('Bearer ')||!await equalSecret(value.slice(7),env.EDIT_PASSWORD)) {
     entry.count++;if(attempts.size<10000||attempts.has(key)) attempts.set(key,entry);return 401;
   }

@@ -13,9 +13,9 @@ export function drawPosterText(ctx,text,x,y,width,height) {
   lines.forEach((value,i)=>{ctx.strokeText(value,x+width/2,start+i*lineHeight);ctx.fillText(value,x+width/2,start+i*lineHeight);});ctx.restore();
 }
 export async function exportPng(games) {
-  // Export at 1/4 scale: 600x900 posters become 150x225; wrap only in PNG
+  // Export at 1/5 scale: 600x900 posters become 120x180; wrap only in PNG
   // to keep all games within the browser canvas width limit.
-  const all=ordered(games),width=1400,cols=8,cardW=150,cardH=225;
+  const all=ordered(games),width=1400,cols=10,cardW=120,cardH=180;
   const heights=tiers.map(t=>Math.max(1,Math.ceil(all.filter(g=>g.tier===t.label).length/cols))*cardH);
   const height=100+heights.reduce((a,b)=>a+b,0);
   if(height>16000) throw new Error('ゲーム数が多く画像が大きすぎます。管理者に分割出力を依頼してください。');

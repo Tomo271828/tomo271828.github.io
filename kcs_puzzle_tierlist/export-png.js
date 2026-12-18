@@ -13,7 +13,7 @@ export async function exportPng(games) {
   const height=100+heights.reduce((a,b)=>a+b,0);
   if(height>16000) throw new Error('ゲーム数が多く画像が大きすぎます。管理者に分割出力を依頼してください。');
   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');if(!ctx) throw new Error('Canvasを利用できません。');
-  ctx.fillStyle='#101823';ctx.fillRect(0,0,width,height);ctx.fillStyle='#ffffff';ctx.font='bold 32px sans-serif';ctx.fillText('Game Difficulty Tier List',32,58);
+  ctx.fillStyle='#101823';ctx.fillRect(0,0,width,height);ctx.fillStyle='#ffffff';ctx.font='bold 32px sans-serif';ctx.fillText('パズルゲーム 難易度Tier表',32,58);
   let y=100,failed=0;
   for(let n=0;n<tiers.length;n++) {const tier=tiers[n];ctx.fillStyle=tier.color;ctx.fillRect(16,y,90,heights[n]-8);ctx.fillStyle='#17212b';ctx.font='bold 36px sans-serif';ctx.fillText(tier.label,48,y+55);
     const group=all.filter(g=>g.tier===tier.label);

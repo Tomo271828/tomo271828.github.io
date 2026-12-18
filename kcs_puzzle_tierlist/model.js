@@ -1,4 +1,5 @@
 import {tiers} from './config.js';
+import {maxImageDataLength} from './image-file.js';
 export const columns = ['id','name','tier','sortOrder','imageUrl','note','editorName','createdAt','updatedAt','revision','deletedAt'];
 export const historyColumns = ['timestamp','action','gameId','gameName','editorName','beforeJson','afterJson'];
 export class ApiError extends Error { constructor(status,code,message) {super(message);this.status=status;this.code=code;} }
@@ -8,7 +9,7 @@ export function validate(input, patch=false) {
   const allowed=['name','tier','imageUrl','note','editorName',...(patch?['expectedRevision']:[])];
   if(Object.keys(input).some(k=>!allowed.includes(k))) fail(400,'VALIDATION','不明な項目があります。');
   const result={};
-  for(const [key,max] of [['name',120],['tier',40],['imageUrl',2048],['note',1000],['editorName',40]]) {
+  for(const [key,max] of [['name',120],['tier',40],['imageUrl',maxImageDataLength],['note',1000],['editorName',40]]) {
     if(!(key in input) && patch) continue;
     const value=input[key] ?? '';
     if(typeof value!=='string'||value.length>max) fail(400,'VALIDATION',`${key} の長さ・型が不正です。`);
@@ -16,7 +17,13 @@ export function validate(input, patch=false) {
   }
   if('name' in result && !result.name) fail(400,'VALIDATION','ゲーム名を入力してください。');
   if('tier' in result && !tiers.some(t=>t.label===result.tier)) fail(400,'VALIDATION','Tierが不正です。');
-  if(result.imageUrl) {try {const u=new URL(result.imageUrl);if(u.protocol!=='https:'||u.username||u.password) throw 0;}catch {fail(400,'VALIDATION','画像はHTTPS URLを指定してください。');}}
+  if(result.imageUrl) {
+    const value=result.imageUrl;
+    if(value.startsWith('data:')) {
+      if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)) fail(400,'VALIDATION','保存画像の形式が不正です。');
+      try {const bytes=atob(value.slice(23));if(bytes.length<4||!bytes.startsWith('\xff\xd8\xff')||!bytes.endsWith('\xff\xd9')) throw 0;}catch{fail(400,'VALIDATION','JPEG画像のデータが不正です。');}
+    } else {try {const u=new URL(value);if(value.length>2048||u.protocol!=='https:'||u.username||u.password) throw 0;}catch {fail(400,'VALIDATION','画像はHTTPS URLまたは選択したPNG・JPGを指定してください。');}}
+  }
   if(patch && (!Number.isInteger(input.expectedRevision)||input.expectedRevision<1)) fail(400,'VALIDATION','revisionが不正です。');
   return result;
 }

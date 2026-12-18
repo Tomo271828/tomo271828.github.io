@@ -2,6 +2,7 @@ import {config,tiers} from './config.js';
 import {request,login,logout,editing} from './api.js';
 import {normalizedName,ordered} from './model.js';
 import {exportPng} from './export-png.js';
+import {prepareImage} from './image-file.js';
 const $=id=>document.getElementById('tier-'+id);
 let games=[],loaded=false,busy=false,selected=null,dirty=false,dialogKind='',dragId=null;
 const notify=message=>{$('status').textContent=message;};
@@ -49,12 +50,31 @@ function openGame(game=null) {
     for(const [title,value] of [['ゲーム名',game.name],['Tier',game.tier],['備考',game.note],['編集者（自己申告）',game.editorName],['登録日時',game.createdAt],['更新日時',game.updatedAt]])$('fields').append(el('p',`${title}: ${value||'—'}`));
     $('fields').append(image(game.imageUrl,game.name));return;
   }
-  field('name','ゲーム名（必須）','text',game?.name??'');field('tier','Tier（必須）','select',game?.tier??tiers[0].label);field('imageUrl','画像URL（HTTPS）','url',game?.imageUrl??'');field('note','備考','textarea',game?.note??'');field('editorName','編集者名（自己申告）','text',game?.editorName??'');$('delete').hidden=!game;
+  field('name','ゲーム名（必須）','text',game?.name??'');field('tier','Tier（必須）','select',game?.tier??tiers[0].label);
+  let imageValue=game?.imageUrl??'';
+  field('imageUrl','画像URL（HTTPS・任意）','url',imageValue.startsWith('data:')?'':imageValue);
+  const urlInput=$('form').elements.imageUrl;
+  const preview=el('div');if(imageValue)preview.append(image(imageValue,'保存する画像'));
+  const fileLabel=el('label','または画像ファイル（PNG・JPG、10MB以下）'),fileInput=el('input');fileInput.type='file';fileInput.accept='image/png,image/jpeg,.png,.jpg,.jpeg';fileLabel.append(fileInput);
+  const fileStatus=el('p','選択画像は長辺320px以下のJPEGに圧縮して保存します。透過部分は白になります。');fileStatus.setAttribute('role','status');
+  const clear=el('button','画像を削除');clear.type='button';
+  const updatePreview=()=>{preview.replaceChildren();if(imageValue)preview.append(image(imageValue,'保存する画像'));};
+  urlInput.oninput=()=>{imageValue=urlInput.value.trim();fileInput.value='';updatePreview();};
+  fileInput.onchange=async()=>{const file=fileInput.files?.[0];if(!file)return;busy=true;$('submit').disabled=true;urlInput.disabled=true;clear.disabled=true;fileInput.disabled=true;fileStatus.textContent='画像を変換中…';
+    try{const data=await prepareImage(file);if(!$('dialog').open)return;imageValue=data;urlInput.value='';dirty=true;updatePreview();fileStatus.textContent='画像を準備しました。「保存」で反映されます。';}
+    catch(error){fileInput.value='';fileStatus.textContent='画像を読み込めませんでした: '+error.message;}
+    finally{busy=false;$('submit').disabled=false;urlInput.disabled=false;clear.disabled=false;fileInput.disabled=false;}
+  };
+  clear.onclick=()=>{imageValue='';urlInput.value='';fileInput.value='';dirty=true;updatePreview();fileStatus.textContent='「保存」で画像の削除を反映します。';};
+  $('fields').append(fileLabel,fileStatus,preview,clear);
+  $('form').tierImageValue=()=>imageValue;
+  field('note','備考','textarea',game?.note??'');field('editorName','編集者名（自己申告）','text',game?.editorName??'');$('delete').hidden=!game;
 }
 function closeDialog(){if(busy)return;if(dirty&&!confirm('未保存の入力を破棄しますか？'))return;$('dialog').close();dirty=false;}
 $('form').oninput=()=>dirty=true;
 $('form').onsubmit=async e=>{e.preventDefault();if(busy)return;const data=Object.fromEntries(new FormData(e.target));
   if(dialogKind==='auth'){try{await login(data.password);$('dialog').close();$('fields').replaceChildren();dirty=false;render();notify('編集モードになりました。');}catch(error){alert(error.message);}return;}
+  data.imageUrl=$('form').tierImageValue();
   if(games.some(g=>g.id!==selected?.id&&normalizedName(g.name)===normalizedName(data.name))){alert('同名のゲームがあります。機種・バージョンを名前に加えてください。');return;}
   if(selected)data.expectedRevision=selected.revision;await mutate(selected?'/games/'+selected.id:'/games',selected?'PATCH':'POST',data);
 };
@@ -64,6 +84,6 @@ $('delete').onclick=()=>{if(confirm(`「${selected.name}」を削除しますか
 $('auth').onclick=()=>{if(editing()){logout();render();notify('編集モードを終了しました。');}else{startDialog('auth','編集パスワード');field('password','共有パスワード','password');}};
 $('add').onclick=()=>openGame();$('refresh').onclick=refresh;$('retry').onclick=refresh;$('query').oninput=render;
 $('export').onclick=async()=>{if(!loaded){notify('先にゲームを取得してください。');return;}$('export').disabled=true;try{const failed=await exportPng(games);notify(`PNGを保存しました。${failed?`${failed} 件の画像は取得できず、名前のみ出力しました。`:''}`);}catch(e){notify(e.message);}finally{$('export').disabled=false;}};
-$('mode').textContent=config.mock?'モックモード：このブラウザだけに保存します。本番共有データではありません。編集パスワードは任意の文字列です。':'共有データ · 閲覧モード';
+$('mode').textContent=config.mock?'モックモード：このブラウザだけに保存します。本番共有データではありません。編集パスワードは任意の文字列です。':'';
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 setInterval(()=>{if(!document.hidden&&!$('dialog').open)refresh();},60000);refresh();

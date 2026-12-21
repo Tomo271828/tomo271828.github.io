@@ -97,6 +97,11 @@ $('form').onsubmit=async e=>{e.preventDefault();if(busy)return;const data=Object
 };
 $('dialog').addEventListener('close',()=>{if(dialogKind==='auth')$('fields').replaceChildren();});
 $('dialog').addEventListener('cancel',e=>{e.preventDefault();closeDialog();});$('close').onclick=closeDialog;
+const outsideDialog=e=>{const rect=$('dialog').getBoundingClientRect();return e.target===$('dialog')&&(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom);};
+let backdropPointerId=null;
+$('dialog').addEventListener('pointerdown',e=>{backdropPointerId=outsideDialog(e)?e.pointerId:null;});
+$('dialog').addEventListener('pointercancel',()=>{backdropPointerId=null;});
+$('dialog').addEventListener('click',e=>{const startedOutside=backdropPointerId!==null&&e.pointerId===backdropPointerId;backdropPointerId=null;if(startedOutside&&outsideDialog(e))closeDialog();});
 $('delete').onclick=()=>{if(confirm(`「${selected.name}」を削除しますか？`))mutate('/games/'+selected.id,'DELETE',{expectedRevision:selected.revision,editorName:$('form').elements.editorName.value});};
 $('auth').onclick=()=>{if(editing()){logout();render();notify('編集モードを終了しました。');}else{startDialog('auth','編集パスワード');field('password','共有パスワード','password');}};
 $('add').onclick=()=>openGame();$('refresh').onclick=refresh;$('retry').onclick=refresh;$('query').oninput=render;

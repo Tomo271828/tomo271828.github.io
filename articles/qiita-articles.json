@@ -1,19 +1,30 @@
 {
   "user_id": "tomo0211goo",
-  "synced_at": "2026-12-24T22:21:40+00:00",
+  "synced_at": "2026-12-25T22:19:33+00:00",
   "items": [
+    {
+      "id": "fa2ed02813206c0bf4b5",
+      "title": "三田祭展示物全紹介2026",
+      "url": "https://qiita.com/tomo0211goo/items/fa2ed02813206c0bf4b5",
+      "created_at": "2026-12-26T02:15:57+09:00",
+      "updated_at": "2026-12-26T02:15:57+09:00",
+      "tags": [
+        "KCS"
+      ],
+      "excerpt": "本記事はKCS Advent Calendar 2026の19日目(シリーズ2)の記事です。\n18日目\n↑\nこの記事"
+    },
     {
       "id": "421fbd358f34fb4d45cb",
       "title": "【AviUtl】はじめての本格的な映像制作が大学祭での映像展示だった人の奮闘記",
       "url": "https://qiita.com/tomo0211goo/items/421fbd358f34fb4d45cb",
       "created_at": "2026-12-24T16:18:30+09:00",
-      "updated_at": "2026-12-24T16:18:30+09:00",
+      "updated_at": "2026-12-26T02:17:08+09:00",
       "tags": [
         "初心者",
         "映像制作",
         "AviUtl"
       ],
-      "excerpt": "本記事はKCS Advent Calendar 2026の19日目(シリーズ2)の記事です。\n18日目\n↑\nこの記事"
+      "excerpt": "本記事はKCS Advent Calendar 2026の19日目(シリーズ1)の記事です。\n18日目\n↑\nこの記事"
     },
     {
       "id": "dbe26c210bce7e1bbf67",

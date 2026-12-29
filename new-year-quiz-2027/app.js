@@ -1,66 +1,8 @@
-import { normalizeAnswer } from './quiz.js?v=ranking-1';
-import { setupRanking } from './ranking.js?v=ranking-1';
+import { normalizeAnswer } from './quiz.js?v=interface-2';
+import { setupRanking } from './ranking.js?v=interface-2';
+import { setupCarousel } from './carousel.js?v=interface-2';
 
-const photoCount = 11;
-const photoNames = ['全体.JPG', 'IMG_9840.JPG', 'IMG_9841.JPG', 'IMG_9842.JPG', 'IMG_9843.JPG', 'IMG_9845.JPG', 'IMG_9846.JPG', 'IMG_9847.JPG', 'IMG_9848.JPG', 'IMG_9851.JPG', 'IMG_9862.JPG'];
-const viewport = document.querySelector('.carousel-window');
-const track = document.querySelector('.carousel-track');
-const dots = document.querySelector('.carousel-dots');
-let currentPhoto = 0;
-
-// A copy at either end provides the neighboring photographs at the edges.
-for (const index of [photoCount - 1, ...Array.from({ length: photoCount }, (_, i) => i), 0]) {
-    const slide = document.createElement('figure');
-    slide.className = 'carousel-slide';
-    const img = document.createElement('img');
-    img.src = `./images/photo-${String(index).padStart(2, '0')}.jpg`;
-    img.alt = index === 0 ? '年賀状2027・全体の写真' : `年賀状2027・写真 ${index}（${photoNames[index]}）`;
-    img.width = 1800;
-    img.height = 1010;
-    img.draggable = false;
-    img.loading = index <= 1 ? 'eager' : 'lazy';
-    slide.append(img);
-    track.append(slide);
-}
-for (let index = 0; index < photoCount; index++) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.setAttribute('aria-label', `${index + 1}枚目：${photoNames[index]}`);
-    button.addEventListener('click', () => showPhoto(index));
-    dots.append(button);
-}
-
-function showPhoto(index) {
-    currentPhoto = (index + photoCount) % photoCount;
-    const width = track.querySelector('.carousel-slide').getBoundingClientRect().width;
-    const gap = Number.parseFloat(getComputedStyle(track).columnGap);
-    track.style.transform = `translateX(-${(currentPhoto + 1) * (width + gap)}px)`;
-    [...dots.children].forEach((dot, i) => dot.setAttribute('aria-current', String(i === currentPhoto)));
-    [...track.children].forEach((slide, i) => slide.setAttribute('aria-hidden', String(i !== currentPhoto + 1)));
-    document.querySelector('#photo-status').textContent = `${currentPhoto + 1} / ${photoCount}：${photoNames[currentPhoto]}`;
-}
-document.querySelector('.previous').addEventListener('click', () => showPhoto(currentPhoto - 1));
-document.querySelector('.next').addEventListener('click', () => showPhoto(currentPhoto + 1));
-viewport.addEventListener('keydown', event => {
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-        event.preventDefault();
-        showPhoto(currentPhoto + (event.key === 'ArrowRight' ? 1 : -1));
-    }
-});
-let touchStart = null;
-viewport.addEventListener('touchstart', event => {
-    touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
-}, { passive: true });
-viewport.addEventListener('touchend', event => {
-    if (!touchStart) return;
-    const dx = event.changedTouches[0].clientX - touchStart.x;
-    const dy = event.changedTouches[0].clientY - touchStart.y;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) showPhoto(currentPhoto + (dx < 0 ? 1 : -1));
-    touchStart = null;
-}, { passive: true });
-viewport.addEventListener('touchcancel', () => { touchStart = null; });
-new ResizeObserver(() => showPhoto(currentPhoto)).observe(viewport);
-showPhoto(0);
+setupCarousel();
 
 const form = document.querySelector('#answer-form');
 const message = document.querySelector('#answer-message');

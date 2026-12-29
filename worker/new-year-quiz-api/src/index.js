@@ -4,7 +4,7 @@ class ApiError extends Error {
     constructor(status, message) { super(message); this.status = status; }
 }
 const fail = (status, message) => { throw new ApiError(status, message); };
-const publicSolver = row => row ? { rank: row.rank, name: row.display_name ?? '名無しさん', named: row.display_name !== null, moderated: Boolean(row.moderated) } : null;
+const publicSolver = row => row ? { rank: row.rank, name: row.display_name ?? 'あなた', named: row.display_name !== null, moderated: Boolean(row.moderated) } : null;
 
 async function readBody(request) {
     if (!request.headers.get('Content-Type')?.startsWith('application/json')) fail(415, 'JSON形式で送信してください。');
@@ -72,11 +72,11 @@ export default {
             }
             if (path === '/api/config' && request.method === 'GET') return reply({ siteKey: env.TURNSTILE_SITE_KEY ?? '' });
             if (path === '/api/ranking' && request.method === 'GET') {
-                const rows = await env.DB.prepare('SELECT rank, display_name FROM solvers ORDER BY rank LIMIT 100').all();
-                const counter = await env.DB.prepare('SELECT last_rank FROM ranking_counter WHERE id = 1').first();
-                return reply({ entries: rows.results.map(row => ({ rank: row.rank, name: row.display_name ?? '名無しさん' })), total: counter.last_rank });
+                const rows = await env.DB.prepare('SELECT rank, display_name FROM solvers WHERE display_name IS NOT NULL AND moderated = 0 ORDER BY rank LIMIT 100').all();
+                const total = await env.DB.prepare('SELECT COUNT(*) AS count FROM solvers WHERE display_name IS NOT NULL AND moderated = 0').first();
+                return reply({ entries: rows.results.map(row => ({ rank: row.rank, name: row.display_name })), total: total.count });
             }
-            if (request.method !== 'POST' || !['/api/solve', '/api/me', '/api/name', '/api/admin/anonymize'].includes(path)) fail(404, 'ページが見つかりません。');
+            if (request.method !== 'POST' || !['/api/solve', '/api/name', '/api/admin/anonymize'].includes(path)) fail(404, 'ページが見つかりません。');
             if (isAdmin && (!env.ADMIN_TOKEN || request.headers.get('Authorization') !== `Bearer ${env.ADMIN_TOKEN}`)) fail(401, '管理者認証が必要です。');
             const body = await readBody(request);
             if (isAdmin) {
@@ -87,7 +87,6 @@ export default {
             }
             const hash = await tokenHash(body.token);
             const find = () => env.DB.prepare('SELECT rank, display_name, moderated FROM solvers WHERE token_hash = ?').bind(hash).first();
-            if (path === '/api/me') return reply({ solver: publicSolver(await find()) });
             if (path === '/api/name') {
                 if (body.consent !== true) fail(400, 'お名前の公開への同意が必要です。');
                 const name = cleanName(body.name);
@@ -110,7 +109,7 @@ export default {
             ]);
             return reply({ correct: true, solver: publicSolver(await find()) });
         } catch (error) {
-            return reply({ error: error instanceof ApiError ? error.message : '通信または保存に失敗しました。同じブラウザーで再試行すると登録状況を確認できます。' }, error instanceof ApiError ? error.status : 503);
+            return reply({ error: error instanceof ApiError ? error.message : '通信または保存に失敗しました。もう一度お試しください。' }, error instanceof ApiError ? error.status : 503);
         }
     },
 };

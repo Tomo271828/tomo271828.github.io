@@ -1,4 +1,5 @@
-import { isComplete } from './quiz.js?v=ranking-1';
+import { isComplete } from './quiz.js?v=interface-2';
+import { rankingRows } from './ranking-view.js?v=interface-2';
 
 const API = 'https://new-year-quiz-2027-api.shinchoku-kanri-bot.workers.dev';
 const STORAGE_KEY = 'new-year-quiz-2027-participant';
@@ -72,43 +73,42 @@ export function setupRanking() {
     const nameMessage = document.querySelector('#name-message');
     const nameButton = document.querySelector('#open-name-form');
     const closeButton = document.querySelector('#close-success');
-    const resultButton = document.querySelector('#show-result');
     let solver = null, sending = false, savingName = false;
 
     function applySolver(value) {
         solver = value;
-        resultButton.hidden = !solver;
         if (!solver) return;
         document.querySelector('#your-rank').textContent = `あなたは ${solver.rank} 番目に正解しました`;
         nameButton.hidden = solver.named || solver.moderated;
         closeButton.textContent = solver.named || solver.moderated ? '閉じる' : '名を刻まないで閉じる';
         nameForm.hidden = true;
-        nameMessage.textContent = solver.moderated ? 'この登録は管理者によって匿名化されています。' : solver.named ? `登録名：${solver.name}` : '';
+        nameMessage.textContent = '';
+    }
+
+    function drawRanking(entries) {
+        const list = document.querySelector('#ranking-list');
+        list.replaceChildren();
+        for (const entry of rankingRows(entries, solver)) {
+            const item = document.createElement('li');
+            item.textContent = `${entry.rank}位　${entry.name}`;
+            if (entry.rank === solver?.rank) item.setAttribute('aria-current', 'true');
+            list.append(item);
+        }
     }
 
     async function refreshRanking() {
         const status = document.querySelector('#ranking-status');
-        const button = document.querySelector('#refresh-ranking');
-        button.disabled = true;
-        status.textContent = 'ランキングを読み込み中…';
+        status.textContent = '';
         try {
             const result = await api('ranking');
-            const list = document.querySelector('#ranking-list');
-            list.replaceChildren();
-            for (const entry of result.entries) {
-                const item = document.createElement('li');
-                item.textContent = `${entry.rank}位　${entry.name}`;
-                if (entry.rank === solver?.rank) item.setAttribute('aria-current', 'true');
-                list.append(item);
-            }
-            status.textContent = `正解者 ${result.total} 人${result.total > 100 ? '（上位100人を表示）' : ''}`;
+            drawRanking(result.entries);
         } catch (error) { status.textContent = error.message; }
-        finally { button.disabled = false; }
     }
 
     function openResult() {
         if (!solver) return;
         applySolver(solver);
+        drawRanking([]);
         success.showModal();
         document.body.style.overflow = 'hidden';
         document.querySelector('#success-title').focus();
@@ -127,7 +127,7 @@ export function setupRanking() {
             return;
         }
         sending = true; submit.disabled = true; submit.textContent = '確認中…';
-        message.textContent = '投稿確認と回答の送信を行っています。';
+        message.textContent = '';
         try {
             const token = participantToken();
             const turnstileToken = solver ? undefined : await challengeToken();
@@ -136,7 +136,7 @@ export function setupRanking() {
             applySolver(result.solver);
             message.textContent = '';
             openResult();
-        } catch (error) { message.textContent = error.name === 'TimeoutError' ? '通信がタイムアウトしました。再送しても順位は重複しません。' : error.message; }
+        } catch (error) { message.textContent = error.name === 'TimeoutError' ? '通信がタイムアウトしました。もう一度お試しください。' : error.message; }
         finally {
             sending = false; submit.disabled = false; submit.textContent = '回答を送信！';
             if (widgetId !== undefined) window.turnstile.reset(widgetId);
@@ -147,29 +147,20 @@ export function setupRanking() {
     nameForm.addEventListener('submit', async event => {
         event.preventDefault();
         if (savingName) return;
-        if (!document.querySelector('#name-consent').checked) { nameMessage.textContent = 'お名前の公開への同意が必要です。'; return; }
         savingName = true;
         const button = nameForm.querySelector('button');
         button.disabled = true;
-        nameMessage.textContent = 'お名前を登録中…';
+        nameMessage.textContent = '';
         try {
             const result = await api('name', { token: participantToken(), name: document.querySelector('#display-name').value, consent: true });
             applySolver(result.solver);
-            success.close();
+            drawRanking([]);
+            document.querySelector('#success-title').focus();
+            await refreshRanking();
         } catch (error) { nameMessage.textContent = error.message; }
         finally { savingName = false; button.disabled = false; }
     });
     success.addEventListener('cancel', event => { if (savingName) event.preventDefault(); });
     closeButton.addEventListener('click', () => { if (!savingName) success.close(); });
     success.addEventListener('close', () => { document.body.style.overflow = ''; submit.focus(); });
-    resultButton.addEventListener('click', openResult);
-    document.querySelector('#refresh-ranking').addEventListener('click', refreshRanking);
-
-    // Do not allocate a new participant just by opening the page.
-    try {
-        const token = localStorage.getItem(STORAGE_KEY);
-        if (/^[a-f0-9]{64}$/.test(token ?? '')) {
-            api('me', { token }).then(result => { if (!solver) applySolver(result.solver); }).catch(() => {});
-        }
-    } catch { /* The submit handler explains storage errors when participation is attempted. */ }
 }

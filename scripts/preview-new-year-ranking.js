@@ -20,7 +20,7 @@ const options = {
 };
 const mf = new miniflare.Miniflare(miniflare.convertV4MiniflareOptions ? miniflare.convertV4MiniflareOptions(options) : options);
 const db = await mf.getD1Database('DB');
-const schema = await readFile(new URL('../worker/new-year-quiz-api/migrations/0001_ranking.sql', import.meta.url), 'utf8');
+const schema = (await Promise.all(['0001_ranking.sql', '0002_public_ranking.sql'].map(name => readFile(new URL(`../worker/new-year-quiz-api/migrations/${name}`, import.meta.url), 'utf8')))).join('\n');
 for (const statement of schema.split(';').filter(value => value.trim())) await db.prepare(statement).run();
 const mime = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', jpg: 'image/jpeg', ttf: 'font/ttf' };
 const server = createServer(async (request, response) => {

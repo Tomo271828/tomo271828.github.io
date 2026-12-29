@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>年賀状2027</title>
-    <link rel="stylesheet" href="./style.css?v=questions-acd-1">
-    <script src="./app.js?v=ranking-1" type="module"></script>
+    <link rel="stylesheet" href="./style.css?v=interface-2">
+    <script src="./app.js?v=interface-2" type="module"></script>
 </head>
 <body>
     <header><h1>HAPPY NEW YEAR 2027 !</h1></header>
@@ -57,8 +57,6 @@
                 <button type="submit" class="box-button submit-answer">回答を送信！</button>
                 <div id="turnstile" aria-label="投稿確認"></div>
                 <p id="answer-message" role="status" aria-live="polite"></p>
-                <button id="show-result" class="text-button" type="button" hidden>登録済みの正解・順位を見る</button>
-                <p class="participation-note">正解順で順位を記録します。名前の公開は任意です。<br>同じブラウザーからの再回答は初回の順位になります。</p>
             </form>
         </section>
     </main>
@@ -71,18 +69,15 @@
                 <p id="your-rank"></p>
                 <ol id="ranking-list" aria-label="正解順ランキング"></ol>
                 <p id="ranking-status" class="preview-note" role="status"></p>
-                <button id="refresh-ranking" class="text-button" type="button">ランキングを更新</button>
             </div>
             <form id="name-form" hidden>
-                <label for="display-name">ランキングに公開するお名前（20文字以内）</label>
+                <label for="display-name">お名前</label>
                 <input id="display-name" name="displayName" class="box-button" autocomplete="off" maxlength="40" required>
-                <label class="consent"><input id="name-consent" type="checkbox" required>この名前が誰でも見られるランキングに公開されることに同意します</label>
-                <button class="box-button" type="submit">この名前を登録して閉じる</button>
-                <p class="preview-note">本名や連絡先など、公開したくない情報は入力しないでください。名前の登録は一度だけです。</p>
+                <button class="box-button" type="submit">登録する</button>
             </form>
             <p id="name-message" class="preview-note" role="status" aria-live="polite"></p>
             <div class="success-actions">
-                <button class="box-button" type="button" id="open-name-form">名を刻んで閉じる<small>※お名前は公開されます</small></button>
+                <button class="box-button" type="button" id="open-name-form">名を刻む<small>※お名前は公開されます</small></button>
                 <button class="box-button" type="button" id="close-success">名を刻まないで閉じる</button>
             </div>
         </div>

@@ -29,7 +29,7 @@ test('ranking API with real local D1 transactions', async t => {
     const mf = new miniflare.Miniflare(miniflare.convertV4MiniflareOptions ? miniflare.convertV4MiniflareOptions(options) : options);
     t.after(() => mf.dispose());
     const db = await mf.getD1Database('DB');
-    const schema = await readFile('worker/new-year-quiz-api/migrations/0001_ranking.sql', 'utf8');
+    const schema = (await Promise.all(['0001_ranking.sql', '0002_public_ranking.sql'].map(name => readFile(`worker/new-year-quiz-api/migrations/${name}`, 'utf8')))).join('\n');
     for (const statement of schema.split(';').filter(value => value.trim())) await db.prepare(statement).run();
     let sequence = 0;
     async function call(path, body, options = {}) {
@@ -52,6 +52,7 @@ test('ranking API with real local D1 transactions', async t => {
         const tooLarge = await call('solve', { token: token(1), padding: 'x'.repeat(9000) });
         assert.equal(tooLarge.status, 413);
         assert.equal((await call('ranking')).data.total, 0);
+        assert.equal((await call('me', { token: token(1) })).status, 404);
     });
 
     await t.test('concurrent solves get unique contiguous ranks and retries are idempotent', async () => {
@@ -63,8 +64,10 @@ test('ranking API with real local D1 transactions', async t => {
         assert.ok(repeats.every(result => result.data.solver.rank === rank));
         const sameToken = await Promise.all(Array.from({ length: 5 }, () => solve(21)));
         assert.ok(sameToken.every(result => result.data.solver.rank === 21));
-        assert.equal((await call('ranking')).data.total, 21);
-        assert.equal((await call('me', { token: token(1) })).data.solver.rank, rank);
+        assert.deepEqual((await call('ranking')).data, { entries: [], total: 0 });
+        assert.equal((await solve(1)).data.solver.rank, rank);
+        assert.equal((await solve(1)).data.solver.name, 'あなた');
+        assert.equal((await db.prepare('SELECT last_rank FROM ranking_counter WHERE id = 1').first()).last_rank, 21);
     });
 
     await t.test('names require consent and ownership, safe length, and cannot be overwritten', async () => {
@@ -78,26 +81,30 @@ test('ranking API with real local D1 transactions', async t => {
         const ranking = (await call('ranking')).data;
         assert.ok(ranking.entries.some(entry => entry.name === 'テスト参加者'));
         assert.ok(ranking.entries.every(entry => Object.keys(entry).sort().join(',') === 'name,rank'));
+        assert.equal(ranking.entries.length, 1);
+        assert.equal(ranking.total, 1);
+        assert.equal((await solve(1)).data.solver.named, true);
     });
 
     await t.test('only an administrator can anonymize; moderation prevents re-registration', async () => {
-        const rank = (await call('me', { token: token(1) })).data.solver.rank;
+        const rank = (await solve(1)).data.solver.rank;
         assert.equal((await call('admin/anonymize', { rank })).status, 401);
         assert.equal((await call('admin/anonymize', { rank }, { headers: { Authorization: 'Bearer test-admin' } })).status, 200);
-        const me = (await call('me', { token: token(1) })).data.solver;
-        assert.equal(me.name, '名無しさん');
+        const me = (await solve(1)).data.solver;
+        assert.equal(me.name, 'あなた');
         assert.equal(me.moderated, true);
         assert.equal((await call('name', { token: token(1), name: '再登録', consent: true })).status, 403);
+        assert.deepEqual((await call('ranking')).data, { entries: [], total: 0 });
     });
 
     await t.test('repeated writes are limited and rankings are capped at 100', async () => {
-        const attempts = await Promise.all(Array.from({ length: 15 }, () => call('me', { token: token(999) }, { headers: { 'CF-Connecting-IP': 'same-ip' } })));
+        const attempts = await Promise.all(Array.from({ length: 15 }, () => call('solve', { token: token(999), answers: {} }, { headers: { 'CF-Connecting-IP': 'same-ip' } })));
         assert.ok(attempts.some(result => result.status === 429));
-        for (let i = 22; i <= 105; i++) await db.prepare('INSERT INTO solvers (token_hash, rank) VALUES (?, ?)').bind(token(i), i).run();
-        await db.prepare('UPDATE ranking_counter SET last_rank = 105 WHERE id = 1').run();
+        for (let i = 22; i <= 125; i++) await db.prepare('INSERT INTO solvers (token_hash, rank, display_name) VALUES (?, ?, ?)').bind(token(i), i, `参加者${i}`).run();
+        await db.prepare('UPDATE ranking_counter SET last_rank = 125 WHERE id = 1').run();
         const ranking = (await call('ranking')).data;
         assert.equal(ranking.entries.length, 100);
-        assert.equal(ranking.total, 105);
+        assert.equal(ranking.total, 104);
     });
 
     await t.test('database failures return errors, never a fabricated rank or empty success', async () => {

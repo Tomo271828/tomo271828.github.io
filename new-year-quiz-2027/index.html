@@ -4,6 +4,73 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>年賀状2027</title>
+    <link rel="stylesheet" href="./style.css">
+    <script src="./app.js" type="module"></script>
 </head>
-<body>年賀状2027</body>
+<body>
+    <header><h1>HAPPY NEW YEAR 2027 !</h1></header>
+    <main>
+        <section class="carousel" aria-label="年賀状の写真">
+            <div class="carousel-window" tabindex="0" aria-label="左右の矢印キーで写真を切り替え">
+                <div class="carousel-track"></div>
+                <button class="carousel-arrow previous" type="button" aria-label="前の写真">‹</button>
+                <button class="carousel-arrow next" type="button" aria-label="次の写真">›</button>
+            </div>
+            <div class="carousel-dots" aria-label="写真を選ぶ"></div>
+            <p class="visually-hidden" id="photo-status" aria-live="polite"></p>
+        </section>
+        <section class="greeting" aria-label="新年のご挨拶">
+            <p>あけましておめでとうございます。今年もよろしくお願いいたします。</p>
+            <p>さて、昨今は ChatGPT をはじめとする様々な生成 AI の台頭により、<br class="desktop-break">
+                以前のような美しくもシンプルな数学の問題では簡単に解けてしまうでしょう。<br class="desktop-break">
+                これでは皆様に楽しんでいただけない——我々は頭を悩ませました。</p>
+            <p>しかし、皆様の知的好奇心を満たすためにも我々もここでじっとしてはいられません。<br class="desktop-break">
+                今年は少し趣向を変えてみることにしました。<br class="desktop-break">
+                それでは、ごゆっくりお楽しみくださいませ。</p>
+        </section>
+        <section class="quiz" aria-label="年賀状クイズ">
+            <div class="questions">
+                <h2>問題 A</h2>
+                <h2>問題 B</h2>
+                <h2>問題 C</h2>
+                <h2>問題 D</h2>
+            </div>
+            <form id="answer-form" novalidate>
+                <div class="answer-row">
+                    <div class="equation" aria-label="A 足す B かける C 足す D 引く E">
+                        <input class="letter-answer" name="A" placeholder="A" aria-label="Aの回答" inputmode="numeric" autocomplete="off" maxlength="8">
+                        <span>+</span>
+                        <input class="letter-answer" name="B" placeholder="B" aria-label="Bの回答" inputmode="numeric" autocomplete="off" maxlength="8">
+                        <span>×</span>
+                        <input class="letter-answer" name="C" placeholder="C" aria-label="Cの回答" inputmode="numeric" autocomplete="off" maxlength="8">
+                        <span>+</span>
+                        <input class="letter-answer" name="D" placeholder="D" aria-label="Dの回答" inputmode="numeric" autocomplete="off" maxlength="8">
+                        <span>−</span>
+                        <input class="letter-answer" name="E" placeholder="E" aria-label="Eの回答" inputmode="numeric" autocomplete="off" maxlength="8">
+                        <span>=</span>
+                    </div>
+                    <input class="box-button final-answer" name="total" placeholder="回答を入力！" aria-label="全体の回答" inputmode="numeric" autocomplete="off" maxlength="8">
+                </div>
+                <button type="submit" class="box-button submit-answer">回答を送信！</button>
+                <p id="answer-message" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+    </main>
+    <dialog id="success-dialog" aria-labelledby="success-title">
+        <div class="success-panel">
+            <h2 id="success-title" tabindex="-1">正解！</h2>
+            <p class="thanks">ここまで解いてくださりありがとうございます。<br>素敵な１年になりますように。</p>
+            <hr>
+            <div class="ranking-preview">
+                <p>あなたは N 番目に正解しました</p>
+                <ol><li>名無しさん</li><li>hogehogeho</li></ol>
+                <p class="preview-note">ランキングは準備中です（表示はサンプルです）。</p>
+            </div>
+            <div class="success-actions">
+                <button class="box-button" type="button" disabled>名を刻んで閉じる<small>※お名前は公開されます<br>（準備中）</small></button>
+                <button class="box-button" type="button" id="close-success">名を刻まないで閉じる</button>
+            </div>
+        </div>
+    </dialog>
+</body>
 </html>

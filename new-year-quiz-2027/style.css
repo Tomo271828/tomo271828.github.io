@@ -1,6 +1,20 @@
+@font-face {
+    font-family: "PixelMplus12";
+    src: url("./fonts/PixelMplus12-Regular.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: "PixelMplus12";
+    src: url("./fonts/PixelMplus12-Bold.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
 :root {
     color-scheme: light;
-    font-family: "MS Gothic", "Osaka-Mono", "Yu Gothic", monospace;
+    font-family: "PixelMplus12", monospace;
     color: #080808;
     background: #fff;
     font-synthesis: none;
@@ -14,7 +28,7 @@ button:focus-visible, input:focus-visible, .carousel-window:focus-visible {
     outline-offset: 5px;
 }
 header { text-align: center; padding: 28px 16px 12px; }
-h1 { font-family: Impact, "Arial Black", monospace; font-size: clamp(21px, 2vw, 28px); margin: 0; letter-spacing: 1px; }
+h1 { font-size: clamp(21px, 2vw, 28px); font-weight: 700; margin: 0; letter-spacing: 1px; }
 .carousel { --slide-width: 51vw; --slide-gap: 22px; }
 .carousel-window { overflow: hidden; position: relative; touch-action: pan-y; }
 .carousel-track {

@@ -1,10 +1,10 @@
-export function setupCarousel() {
+export function setupCarousel(openPhoto) {
     const names = ['全体.JPG', 'IMG_9840.JPG', 'IMG_9841.JPG', 'IMG_9842.JPG', 'IMG_9843.JPG', 'IMG_9845.JPG', 'IMG_9846.JPG', 'IMG_9847.JPG', 'IMG_9848.JPG', 'IMG_9851.JPG', 'IMG_9862.JPG'];
     const count = names.length;
     const viewport = document.querySelector('.carousel-window');
     const track = document.querySelector('.carousel-track');
     const dots = document.querySelector('.carousel-dots');
-    let current = 0, position = 0, moving = false, timer;
+    let current = 0, position = 0, moving = false, timer, pressStart = null, suppressClickUntil = 0;
 
     // Two copies on each side keep both neighboring slides visible while crossing an end.
     for (const index of [count - 2, count - 1, ...names.map((_, i) => i), 0, 1]) {
@@ -16,8 +16,18 @@ export function setupCarousel() {
         img.width = 1800;
         img.height = 1010;
         img.draggable = false;
+        img.dataset.fullSrc = `./images/full/photo-${String(index).padStart(2, '0')}.webp`;
         img.loading = index <= 1 || index === count - 1 ? 'eager' : 'lazy';
-        slide.append(img);
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'carousel-photo';
+        button.setAttribute('aria-label', `${names[index]}を拡大`);
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.append(img);
+        button.addEventListener('click', event => {
+            if (!moving && (event.detail === 0 || performance.now() >= suppressClickUntil)) openPhoto(img, button);
+        });
+        slide.append(button);
         track.append(slide);
     }
     names.forEach((name, index) => {
@@ -33,7 +43,10 @@ export function setupCarousel() {
         const gap = Number.parseFloat(getComputedStyle(track).columnGap);
         track.style.transform = `translateX(-${(position + 2) * (width + gap)}px)`;
         [...dots.children].forEach((dot, index) => dot.setAttribute('aria-current', String(index === current)));
-        [...track.children].forEach((slide, index) => slide.setAttribute('aria-hidden', String(index !== position + 2)));
+        [...track.children].forEach((slide, index) => {
+            slide.setAttribute('aria-hidden', String(index !== position + 2));
+            slide.querySelector('button').tabIndex = index === position + 2 ? 0 : -1;
+        });
         document.querySelector('#photo-status').textContent = `${current + 1} / ${count}：${names[current]}`;
     }
 
@@ -74,6 +87,11 @@ export function setupCarousel() {
         }
     });
     let touchStart = null;
+    viewport.addEventListener('pointerdown', event => { pressStart = { x: event.clientX, y: event.clientY }; suppressClickUntil = 0; });
+    viewport.addEventListener('pointermove', event => {
+        if (pressStart && Math.hypot(event.clientX - pressStart.x, event.clientY - pressStart.y) > 8) suppressClickUntil = performance.now() + 500;
+    });
+    for (const type of ['pointerup', 'pointercancel']) viewport.addEventListener(type, () => { pressStart = null; });
     viewport.addEventListener('touchstart', event => {
         touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
     }, { passive: true });
@@ -81,7 +99,7 @@ export function setupCarousel() {
         if (!touchStart) return;
         const dx = event.changedTouches[0].clientX - touchStart.x;
         const dy = event.changedTouches[0].clientY - touchStart.y;
-        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) showPhoto(current + (dx < 0 ? 1 : -1));
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) { suppressClickUntil = performance.now() + 500; showPhoto(current + (dx < 0 ? 1 : -1)); }
         touchStart = null;
     }, { passive: true });
     viewport.addEventListener('touchcancel', () => { touchStart = null; });

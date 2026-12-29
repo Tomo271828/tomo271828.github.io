@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>年賀状2027</title>
-    <link rel="stylesheet" href="./style.css?v=interface-2">
-    <script src="./app.js?v=interface-2" type="module"></script>
+    <link rel="stylesheet" href="./style.css?v=photo-viewer-1">
+    <script src="./app.js?v=photo-viewer-1" type="module"></script>
 </head>
 <body>
     <header><h1>HAPPY NEW YEAR 2027 !</h1></header>
@@ -60,6 +60,17 @@
             </form>
         </section>
     </main>
+    <dialog id="photo-viewer" class="photo-viewer" aria-label="画像の拡大表示">
+        <div class="photo-toolbar">
+            <button id="photo-zoom-out" type="button" aria-label="縮小">−</button>
+            <button id="photo-zoom-reset" type="button" aria-label="拡大率をリセット">100%</button>
+            <button id="photo-zoom-in" type="button" aria-label="拡大">＋</button>
+            <button id="photo-close" type="button" aria-label="閉じる">×</button>
+        </div>
+        <div id="photo-stage" class="photo-stage" tabindex="0" aria-label="拡大した画像">
+            <img id="viewer-image" alt="" draggable="false">
+        </div>
+    </dialog>
     <dialog id="success-dialog" aria-labelledby="success-title">
         <div class="success-panel">
             <h2 id="success-title" tabindex="-1">正解！</h2>

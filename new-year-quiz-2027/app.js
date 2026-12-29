@@ -1,8 +1,9 @@
 import { normalizeAnswer } from './quiz.js?v=interface-2';
 import { setupRanking } from './ranking.js?v=interface-2';
-import { setupCarousel } from './carousel.js?v=interface-2';
+import { setupCarousel } from './carousel.js?v=photo-viewer-1';
+import { setupPhotoViewer } from './photo-viewer.js?v=photo-viewer-1';
 
-setupCarousel();
+setupCarousel(setupPhotoViewer());
 
 const form = document.querySelector('#answer-form');
 const message = document.querySelector('#answer-message');

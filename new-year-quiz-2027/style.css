@@ -89,6 +89,19 @@ dialog::backdrop { background: #e6e6e6; }
 .success-actions .box-button { background: #e6e6e6; font-size: 21px; padding: 10px 14px; flex: 1; }
 .success-actions small { display: block; font-size: 15px; }
 .success-actions button:disabled { cursor: not-allowed; color: #555; }
+[hidden] { display: none !important; }
+button:disabled { cursor: wait; opacity: .65; }
+.participation-note { font-size: 13px; line-height: 1.8; margin-top: 24px; }
+.text-button { background: none; border: 0; text-decoration: underline; font-size: 14px; padding: 10px; }
+#turnstile { display: flex; justify-content: center; margin-top: 16px; }
+#ranking-list { max-height: 240px; overflow-y: auto; max-width: 100%; overflow-wrap: anywhere; }
+#ranking-list li::before { content: none; }
+#ranking-list li[aria-current] { font-weight: 700; }
+#name-form { margin-top: 32px; font-size: 16px; line-height: 1.8; }
+#display-name { width: 100%; margin: 12px 0; background: #eee; font-size: 20px; }
+.consent { display: flex; gap: 10px; align-items: flex-start; text-align: left; margin: 8px 0 20px; }
+.consent input { flex-shrink: 0; width: 20px; height: 20px; margin-top: 3px; }
+#name-form button { font-size: 18px; width: 100%; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 700px) {
     header { padding-top: 24px; }

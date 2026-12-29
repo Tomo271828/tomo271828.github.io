@@ -1,4 +1,5 @@
-import { checkAnswers, normalizeAnswer } from './quiz.js';
+import { normalizeAnswer } from './quiz.js?v=ranking-1';
+import { setupRanking } from './ranking.js?v=ranking-1';
 
 const photoCount = 11;
 const photoNames = ['全体.JPG', 'IMG_9840.JPG', 'IMG_9841.JPG', 'IMG_9842.JPG', 'IMG_9843.JPG', 'IMG_9845.JPG', 'IMG_9846.JPG', 'IMG_9847.JPG', 'IMG_9848.JPG', 'IMG_9851.JPG', 'IMG_9862.JPG'];
@@ -63,7 +64,6 @@ showPhoto(0);
 
 const form = document.querySelector('#answer-form');
 const message = document.querySelector('#answer-message');
-const success = document.querySelector('#success-dialog');
 form.addEventListener('input', event => {
     const input = event.target;
     if (!(input instanceof HTMLInputElement)) return;
@@ -72,27 +72,4 @@ form.addEventListener('input', event => {
     input.removeAttribute('aria-invalid');
     message.textContent = '';
 });
-form.addEventListener('submit', event => {
-    event.preventDefault();
-    const answers = Object.fromEntries(new FormData(form));
-    const result = checkAnswers(answers);
-    for (const input of form.querySelectorAll('input')) input.removeAttribute('aria-invalid');
-    if (result === 'incomplete') {
-        message.textContent = 'A〜Eと全体の回答をすべて入力してください。';
-        const missing = [...form.querySelectorAll('input')].find(input => !input.value);
-        missing?.setAttribute('aria-invalid', 'true');
-        missing?.focus();
-    } else if (result === 'incorrect') {
-        message.textContent = 'まだ正解ではありません。回答をもう一度確認してください。';
-    } else {
-        message.textContent = '';
-        success.showModal();
-        document.body.style.overflow = 'hidden';
-        document.querySelector('#success-title').focus();
-    }
-});
-document.querySelector('#close-success').addEventListener('click', () => success.close());
-success.addEventListener('close', () => {
-    document.body.style.overflow = '';
-    document.querySelector('.submit-answer').focus();
-});
+setupRanking();

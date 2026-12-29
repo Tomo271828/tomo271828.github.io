@@ -1,0 +1,108 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import * as miniflare from 'miniflare';
+
+const origin = 'https://tomo271828.github.io';
+const answers = { A: '1813', B: '49', C: '4', D: '27', E: '9', total: '2027' };
+const token = number => number.toString(16).padStart(64, '0');
+
+test('ranking API with real local D1 transactions', async t => {
+    const options = {
+        modules: [
+            { type: 'ESModule', path: 'index.js', contents: await readFile('worker/new-year-quiz-api/src/index.js', 'utf8') },
+            { type: 'ESModule', path: 'answers.js', contents: await readFile('worker/new-year-quiz-api/src/answers.js', 'utf8') },
+        ],
+        compatibilityDate: '2026-12-01', d1Databases: ['DB'],
+        bindings: { ALLOWED_ORIGIN: origin, TURNSTILE_SECRET: 'test-only', TURNSTILE_SITE_KEY: 'test-only', ADMIN_TOKEN: 'test-admin' },
+        ratelimits: {
+            WRITE_LIMITER: { namespace_id: '202701', simple: { limit: 10, period: 60 } },
+            READ_LIMITER: { namespace_id: '202702', simple: { limit: 120, period: 60 } },
+        },
+        // Only the third-party verification is simulated; storage and Worker execution are real.
+        outboundService: async request => {
+            assert.equal(new URL(request.url).hostname, 'challenges.cloudflare.com');
+            const body = await request.json();
+            return new Response(JSON.stringify({ success: ['pass', 'wrong-host', 'wrong-action'].includes(body.response), hostname: body.response === 'wrong-host' ? 'other.example' : 'tomo271828.github.io', action: body.response === 'wrong-action' ? 'other-action' : 'new-year-quiz-2027' }));
+        },
+    };
+    const mf = new miniflare.Miniflare(miniflare.convertV4MiniflareOptions ? miniflare.convertV4MiniflareOptions(options) : options);
+    t.after(() => mf.dispose());
+    const db = await mf.getD1Database('DB');
+    const schema = await readFile('worker/new-year-quiz-api/migrations/0001_ranking.sql', 'utf8');
+    for (const statement of schema.split(';').filter(value => value.trim())) await db.prepare(statement).run();
+    let sequence = 0;
+    async function call(path, body, options = {}) {
+        const response = await mf.dispatchFetch(`https://quiz.example/api/${path}`, {
+            method: body ? 'POST' : 'GET',
+            headers: { Origin: origin, 'Content-Type': 'application/json', 'CF-Connecting-IP': `test-${sequence++}`, ...options.headers },
+            body: body ? JSON.stringify(body) : undefined,
+        });
+        return { status: response.status, headers: response.headers, data: await response.json() };
+    }
+    const solve = (number, overrides = {}) => call('solve', { token: token(number), answers, turnstileToken: 'pass', ...overrides });
+
+    await t.test('wrong answers, invalid challenge, origins and malformed requests cannot register', async () => {
+        assert.equal((await solve(1, { answers: { ...answers, A: '0' } })).data.correct, false);
+        assert.equal((await solve(1, { turnstileToken: 'fail' })).status, 400);
+        assert.equal((await solve(1, { turnstileToken: 'wrong-host' })).status, 400);
+        assert.equal((await solve(1, { turnstileToken: 'wrong-action' })).status, 400);
+        assert.equal((await solve(1, { token: 'short' })).status, 400);
+        assert.equal((await call('solve', { token: token(1), answers }, { headers: { Origin: 'https://other.example' } })).status, 403);
+        const tooLarge = await call('solve', { token: token(1), padding: 'x'.repeat(9000) });
+        assert.equal(tooLarge.status, 413);
+        assert.equal((await call('ranking')).data.total, 0);
+    });
+
+    await t.test('concurrent solves get unique contiguous ranks and retries are idempotent', async () => {
+        const results = await Promise.all(Array.from({ length: 20 }, (_, i) => solve(i + 1)));
+        assert.ok(results.every(result => result.status === 200 && result.data.correct));
+        assert.deepEqual(results.map(result => result.data.solver.rank).sort((a, b) => a - b), Array.from({ length: 20 }, (_, i) => i + 1));
+        const rank = results[0].data.solver.rank;
+        const repeats = await Promise.all(Array.from({ length: 5 }, () => solve(1, { turnstileToken: undefined })));
+        assert.ok(repeats.every(result => result.data.solver.rank === rank));
+        const sameToken = await Promise.all(Array.from({ length: 5 }, () => solve(21)));
+        assert.ok(sameToken.every(result => result.data.solver.rank === 21));
+        assert.equal((await call('ranking')).data.total, 21);
+        assert.equal((await call('me', { token: token(1) })).data.solver.rank, rank);
+    });
+
+    await t.test('names require consent and ownership, safe length, and cannot be overwritten', async () => {
+        assert.equal((await call('name', { token: token(1), name: 'テスト' })).status, 400);
+        assert.equal((await call('name', { token: token(100), name: 'テスト', consent: true })).status, 403);
+        assert.equal((await call('name', { token: token(1), name: '<script>alert(1)</script>', consent: true })).status, 400);
+        assert.equal((await call('name', { token: token(1), name: 'あ'.repeat(21), consent: true })).status, 400);
+        assert.equal((await call('name', { token: token(1), name: 'テスト参加者', consent: true })).status, 200);
+        assert.equal((await call('name', { token: token(1), name: 'テスト参加者', consent: true })).status, 200);
+        assert.equal((await call('name', { token: token(1), name: '別の名前', consent: true })).status, 409);
+        const ranking = (await call('ranking')).data;
+        assert.ok(ranking.entries.some(entry => entry.name === 'テスト参加者'));
+        assert.ok(ranking.entries.every(entry => Object.keys(entry).sort().join(',') === 'name,rank'));
+    });
+
+    await t.test('only an administrator can anonymize; moderation prevents re-registration', async () => {
+        const rank = (await call('me', { token: token(1) })).data.solver.rank;
+        assert.equal((await call('admin/anonymize', { rank })).status, 401);
+        assert.equal((await call('admin/anonymize', { rank }, { headers: { Authorization: 'Bearer test-admin' } })).status, 200);
+        const me = (await call('me', { token: token(1) })).data.solver;
+        assert.equal(me.name, '名無しさん');
+        assert.equal(me.moderated, true);
+        assert.equal((await call('name', { token: token(1), name: '再登録', consent: true })).status, 403);
+    });
+
+    await t.test('repeated writes are limited and rankings are capped at 100', async () => {
+        const attempts = await Promise.all(Array.from({ length: 15 }, () => call('me', { token: token(999) }, { headers: { 'CF-Connecting-IP': 'same-ip' } })));
+        assert.ok(attempts.some(result => result.status === 429));
+        for (let i = 22; i <= 105; i++) await db.prepare('INSERT INTO solvers (token_hash, rank) VALUES (?, ?)').bind(token(i), i).run();
+        await db.prepare('UPDATE ranking_counter SET last_rank = 105 WHERE id = 1').run();
+        const ranking = (await call('ranking')).data;
+        assert.equal(ranking.entries.length, 100);
+        assert.equal(ranking.total, 105);
+    });
+
+    await t.test('database failures return errors, never a fabricated rank or empty success', async () => {
+        await db.prepare('DROP TABLE solvers').run();
+        assert.equal((await call('ranking')).status, 503);
+        assert.equal((await solve(999)).status, 503);
+    });
+});

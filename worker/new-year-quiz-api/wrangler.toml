@@ -1,0 +1,27 @@
+name = "new-year-quiz-2027-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+ALLOWED_ORIGIN = "https://tomo271828.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "new-year-quiz-2027"
+database_id = "856a018f-35f0-47c0-bce2-98ba5e9f8ce6"
+migrations_dir = "migrations"
+
+[[ratelimits]]
+name = "WRITE_LIMITER"
+namespace_id = "202701"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "READ_LIMITER"
+namespace_id = "202702"
+simple = { limit = 120, period = 60 }
+
+[observability]
+enabled = false

@@ -214,11 +214,6 @@ export function setupRanking() {
         finally { savingName = false; button.disabled = false; }
     });
     success.addEventListener('cancel', event => { if (savingName) event.preventDefault(); });
-    success.addEventListener('click', event => {
-        if (savingName || event.target !== success) return;
-        const rect = success.getBoundingClientRect();
-        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) success.close();
-    });
     closeButton.addEventListener('click', () => { if (!savingName) success.close(); });
     success.addEventListener('close', () => { document.body.style.overflow = ''; returnFocus.focus(); });
     document.querySelector('#close-ranking').addEventListener('click', () => rankingDialog.close());

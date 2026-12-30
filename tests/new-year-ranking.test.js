@@ -76,7 +76,8 @@ test('ranking API with real local D1 transactions', async t => {
         assert.ok(repeats.every(result => result.data.solver.rank === rank));
         const sameToken = await Promise.all(Array.from({ length: 5 }, () => solve(21)));
         assert.ok(sameToken.every(result => result.data.solver.rank === 21));
-        assert.deepEqual((await call('ranking')).data, { entries: [], total: 0 });
+        const ranking = (await call('ranking')).data;
+        assert.deepEqual(ranking, { entries: Array.from({ length: 21 }, (_, i) => ({ rank: i + 1, name: '名無しさん' })), total: 21 });
         assert.equal((await solve(1)).data.solver.rank, rank);
         assert.equal((await solve(1)).data.solver.name, 'あなた');
         assert.equal((await db.prepare('SELECT last_rank FROM ranking_counter WHERE id = 1').first()).last_rank, 21);
@@ -105,8 +106,9 @@ test('ranking API with real local D1 transactions', async t => {
         const ranking = (await call('ranking')).data;
         assert.ok(ranking.entries.some(entry => entry.name === 'テスト参加者'));
         assert.ok(ranking.entries.every(entry => Object.keys(entry).sort().join(',') === 'name,rank'));
-        assert.equal(ranking.entries.length, 1);
-        assert.equal(ranking.total, 1);
+        assert.equal(ranking.entries.filter(entry => entry.name === '名無しさん').length, 20);
+        assert.equal(ranking.entries.length, 21);
+        assert.equal(ranking.total, 21);
         assert.equal((await solve(1)).data.solver.named, true);
         assert.equal((await call('me', { token: token(1) })).data.solver.name, 'テスト参加者');
     });
@@ -119,7 +121,10 @@ test('ranking API with real local D1 transactions', async t => {
         assert.equal(me.name, 'あなた');
         assert.equal(me.moderated, true);
         assert.equal((await call('name', { token: token(1), name: '再登録', consent: true })).status, 403);
-        assert.deepEqual((await call('ranking')).data, { entries: [], total: 0 });
+        const ranking = (await call('ranking')).data;
+        assert.equal(ranking.entries.some(entry => entry.rank === rank), false);
+        assert.equal(ranking.entries.length, 20);
+        assert.equal(ranking.total, 20);
     });
 
     await t.test('repeated writes are limited and rankings are capped at 100', async () => {
@@ -129,7 +134,7 @@ test('ranking API with real local D1 transactions', async t => {
         await db.prepare('UPDATE ranking_counter SET last_rank = 125 WHERE id = 1').run();
         const ranking = (await call('ranking')).data;
         assert.equal(ranking.entries.length, 100);
-        assert.equal(ranking.total, 104);
+        assert.equal(ranking.total, 124);
     });
 
     await t.test('database failures return errors, never a fabricated rank or empty success', async () => {

@@ -72,9 +72,9 @@ export default {
             }
             if (path === '/api/config' && request.method === 'GET') return reply({ siteKey: env.TURNSTILE_SITE_KEY ?? '' });
             if (path === '/api/ranking' && request.method === 'GET') {
-                const rows = await env.DB.prepare('SELECT rank, display_name FROM solvers WHERE display_name IS NOT NULL AND moderated = 0 ORDER BY rank LIMIT 100').all();
-                const total = await env.DB.prepare('SELECT COUNT(*) AS count FROM solvers WHERE display_name IS NOT NULL AND moderated = 0').first();
-                return reply({ entries: rows.results.map(row => ({ rank: row.rank, name: row.display_name })), total: total.count });
+                const rows = await env.DB.prepare('SELECT rank, display_name FROM solvers WHERE moderated = 0 ORDER BY rank LIMIT 100').all();
+                const total = await env.DB.prepare('SELECT COUNT(*) AS count FROM solvers WHERE moderated = 0').first();
+                return reply({ entries: rows.results.map(row => ({ rank: row.rank, name: row.display_name ?? '名無しさん' })), total: total.count });
             }
             if (request.method !== 'POST' || !['/api/solve', '/api/me', '/api/name', '/api/admin/anonymize'].includes(path)) fail(404, 'ページが見つかりません。');
             if (isAdmin && (!env.ADMIN_TOKEN || request.headers.get('Authorization') !== `Bearer ${env.ADMIN_TOKEN}`)) fail(401, '管理者認証が必要です。');

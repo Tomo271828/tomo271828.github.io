@@ -76,7 +76,7 @@ export default {
                 const total = await env.DB.prepare('SELECT COUNT(*) AS count FROM solvers WHERE display_name IS NOT NULL AND moderated = 0').first();
                 return reply({ entries: rows.results.map(row => ({ rank: row.rank, name: row.display_name })), total: total.count });
             }
-            if (request.method !== 'POST' || !['/api/solve', '/api/name', '/api/admin/anonymize'].includes(path)) fail(404, 'ページが見つかりません。');
+            if (request.method !== 'POST' || !['/api/solve', '/api/me', '/api/name', '/api/admin/anonymize'].includes(path)) fail(404, 'ページが見つかりません。');
             if (isAdmin && (!env.ADMIN_TOKEN || request.headers.get('Authorization') !== `Bearer ${env.ADMIN_TOKEN}`)) fail(401, '管理者認証が必要です。');
             const body = await readBody(request);
             if (isAdmin) {
@@ -87,6 +87,7 @@ export default {
             }
             const hash = await tokenHash(body.token);
             const find = () => env.DB.prepare('SELECT rank, display_name, moderated FROM solvers WHERE token_hash = ?').bind(hash).first();
+            if (path === '/api/me') return reply({ solver: publicSolver(await find()) });
             if (path === '/api/name') {
                 if (body.consent !== true) fail(400, 'お名前の公開への同意が必要です。');
                 const name = cleanName(body.name);

@@ -52,7 +52,7 @@ test('ranking API with real local D1 transactions', async t => {
         const tooLarge = await call('solve', { token: token(1), padding: 'x'.repeat(9000) });
         assert.equal(tooLarge.status, 413);
         assert.equal((await call('ranking')).data.total, 0);
-        assert.equal((await call('me', { token: token(1) })).status, 404);
+        assert.deepEqual((await call('me', { token: token(1) })).data, { solver: null });
     });
 
     await t.test('concurrent solves get unique contiguous ranks and retries are idempotent', async () => {
@@ -70,6 +70,18 @@ test('ranking API with real local D1 transactions', async t => {
         assert.equal((await db.prepare('SELECT last_rank FROM ranking_counter WHERE id = 1').first()).last_rank, 21);
     });
 
+    await t.test('saved-browser lookup requires its token and never creates a correct submission', async () => {
+        const existing = await call('me', { token: token(1) });
+        assert.equal(existing.status, 200);
+        assert.equal(existing.data.solver.rank, (await solve(1)).data.solver.rank);
+        assert.equal(existing.data.solver.name, 'あなた');
+        assert.deepEqual((await call('me', { token: token(999), rank: existing.data.solver.rank })).data, { solver: null });
+        assert.equal((await call('me', { token: 'invalid' })).status, 400);
+        assert.equal((await call('me', { token: token(1) }, { headers: { Origin: 'https://other.example' } })).status, 403);
+        assert.equal((await db.prepare('SELECT COUNT(*) AS count FROM solvers').first()).count, 21);
+        assert.equal((await db.prepare('SELECT last_rank FROM ranking_counter WHERE id = 1').first()).last_rank, 21);
+    });
+
     await t.test('names require consent and ownership, safe length, and cannot be overwritten', async () => {
         assert.equal((await call('name', { token: token(1), name: 'テスト' })).status, 400);
         assert.equal((await call('name', { token: token(100), name: 'テスト', consent: true })).status, 403);
@@ -84,6 +96,7 @@ test('ranking API with real local D1 transactions', async t => {
         assert.equal(ranking.entries.length, 1);
         assert.equal(ranking.total, 1);
         assert.equal((await solve(1)).data.solver.named, true);
+        assert.equal((await call('me', { token: token(1) })).data.solver.name, 'テスト参加者');
     });
 
     await t.test('only an administrator can anonymize; moderation prevents re-registration', async () => {
@@ -111,5 +124,6 @@ test('ranking API with real local D1 transactions', async t => {
         await db.prepare('DROP TABLE solvers').run();
         assert.equal((await call('ranking')).status, 503);
         assert.equal((await solve(999)).status, 503);
+        assert.equal((await call('me', { token: token(999) })).status, 503);
     });
 });

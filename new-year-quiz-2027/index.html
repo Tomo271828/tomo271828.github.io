@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>年賀状2027</title>
-    <link rel="stylesheet" href="./style.css?v=photo-viewer-1">
-    <script src="./app.js?v=photo-viewer-1" type="module"></script>
+    <link rel="stylesheet" href="./style.css?v=ranking-link-1">
+    <script src="./app.js?v=ranking-link-1" type="module"></script>
 </head>
 <body>
     <header><h1>HAPPY NEW YEAR 2027 !</h1></header>
@@ -55,6 +55,7 @@
                     <input class="box-button final-answer" name="total" placeholder="回答を入力！" aria-label="全体の回答" inputmode="numeric" autocomplete="off" maxlength="8">
                 </div>
                 <button type="submit" class="box-button submit-answer">回答を送信！</button>
+                <a id="show-ranking" class="ranking-link" href="#ranking-list" aria-haspopup="dialog" aria-controls="success-dialog" hidden>ランキングを見る</a>
                 <div id="turnstile" aria-label="投稿確認"></div>
                 <p id="answer-message" role="status" aria-live="polite"></p>
             </form>

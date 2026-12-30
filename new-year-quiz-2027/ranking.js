@@ -4,6 +4,13 @@ import { rankingRows } from './ranking-view.js?v=interface-2';
 const API = 'https://new-year-quiz-2027-api.shinchoku-kanri-bot.workers.dev';
 const STORAGE_KEY = 'new-year-quiz-2027-participant';
 
+function storedParticipantToken() {
+    try {
+        const token = localStorage.getItem(STORAGE_KEY);
+        return /^[a-f0-9]{64}$/.test(token ?? '') ? token : null;
+    } catch { return null; }
+}
+
 function participantToken() {
     try {
         let token = localStorage.getItem(STORAGE_KEY);
@@ -73,10 +80,12 @@ export function setupRanking() {
     const nameMessage = document.querySelector('#name-message');
     const nameButton = document.querySelector('#open-name-form');
     const closeButton = document.querySelector('#close-success');
-    let solver = null, sending = false, savingName = false;
+    const rankingLink = document.querySelector('#show-ranking');
+    let solver = null, sending = false, savingName = false, openingRanking = false, returnFocus = submit;
 
     function applySolver(value) {
         solver = value;
+        rankingLink.hidden = !solver;
         if (!solver) return;
         document.querySelector('#your-rank').textContent = `あなたは ${solver.rank} 番目に正解しました`;
         nameButton.hidden = solver.named || solver.moderated;
@@ -105,8 +114,9 @@ export function setupRanking() {
         } catch (error) { status.textContent = error.message; }
     }
 
-    function openResult() {
+    function openResult(opener = submit) {
         if (!solver) return;
+        returnFocus = opener;
         applySolver(solver);
         drawRanking([]);
         success.showModal();
@@ -162,5 +172,26 @@ export function setupRanking() {
     });
     success.addEventListener('cancel', event => { if (savingName) event.preventDefault(); });
     closeButton.addEventListener('click', () => { if (!savingName) success.close(); });
-    success.addEventListener('close', () => { document.body.style.overflow = ''; submit.focus(); });
+    success.addEventListener('close', () => { document.body.style.overflow = ''; returnFocus.focus(); });
+    rankingLink.addEventListener('click', async event => {
+        event.preventDefault();
+        if (openingRanking || sending || savingName) return;
+        const token = storedParticipantToken();
+        if (!token) { applySolver(null); return; }
+        openingRanking = true;
+        rankingLink.setAttribute('aria-busy', 'true');
+        message.textContent = '';
+        try {
+            const result = await api('me', { token });
+            applySolver(result.solver);
+            if (solver) openResult(rankingLink);
+        } catch (error) { message.textContent = error.message; }
+        finally { openingRanking = false; rankingLink.removeAttribute('aria-busy'); }
+    });
+
+    const existingToken = storedParticipantToken();
+    if (existingToken) {
+        // A token alone is not proof of a correct submission; check the saved record.
+        api('me', { token: existingToken }).then(result => { if (!solver) applySolver(result.solver); }).catch(() => {});
+    }
 }

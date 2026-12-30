@@ -1,18 +1,21 @@
 import { normalizeAnswer } from './quiz.js?v=interface-2';
 import { setupRanking } from './ranking.js?v=ranking-link-1';
-import { setupCarousel } from './carousel.js?v=photo-popup-2';
-import { setupPhotoViewer } from './photo-viewer.js?v=photo-popup-2';
+import { setupCarousel } from './carousel.js?v=question-inputs-3';
+import { setupPhotoViewer } from './photo-viewer.js?v=question-inputs-3';
 
 setupCarousel(setupPhotoViewer());
 
-const form = document.querySelector('#answer-form');
 const message = document.querySelector('#answer-message');
-form.addEventListener('input', event => {
+document.addEventListener('input', event => {
     const input = event.target;
-    if (!(input instanceof HTMLInputElement)) return;
+    if (!(input instanceof HTMLInputElement) || !input.matches('.letter-answer, .final-answer')) return;
     input.value = normalizeAnswer(input.value).replace(/[^0-9]/g, '');
-    input.classList.toggle('has-value', input.value.length > 0);
-    input.removeAttribute('aria-invalid');
+    const peers = input.dataset.answerId ? document.querySelectorAll(`[data-answer-id="${input.dataset.answerId}"]`) : [input];
+    for (const peer of peers) {
+        peer.value = input.value;
+        peer.classList.toggle('has-value', peer.value.length > 0);
+        peer.removeAttribute('aria-invalid');
+    }
     message.textContent = '';
 });
 setupRanking();

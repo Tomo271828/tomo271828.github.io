@@ -125,3 +125,32 @@ test('high-density display waits for full image and renders at physical pixel bu
     assert.equal(get('photo-zoom-in').disabled, true);
     assert.doesNotMatch(get('viewer-image').style.transform, /scale/);
 });
+
+test('popup swipes navigate at fit size; vertical, cancelled, pinched and zoomed drags do not', async t => {
+    const { get, pending, open, source, opener } = viewerHarness(t);
+    const gallery = [0, 1, 2].map(i => ({ src: `thumb${i}.jpg`, fullSrc: `full${i}.webp`, alt: `photo${i}`, width: 1800, height: 1010 }));
+    open(source, opener, gallery);
+    const stage = get('photo-stage');
+    const touch = (type, id, x, y = 350) => stage.emit(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y });
+    const swipe = (x, endX, endY = 350, endType = 'pointerup') => {
+        touch('pointerdown', 1, x); touch('pointermove', 1, endX, endY); touch(endType, 1, endX, endY);
+    };
+    swipe(300, 100);
+    assert.equal(get('viewer-image').alt, 'photo1');
+    swipe(100, 300);
+    assert.equal(get('viewer-image').alt, 'photo0');
+    swipe(100, 300);
+    assert.equal(get('viewer-image').alt, 'photo2', 'right swipe wraps to last image');
+    swipe(300, 100, 600);
+    swipe(300, 100, 350, 'pointercancel');
+    swipe(300, 280);
+    assert.equal(get('viewer-image').alt, 'photo2');
+    await pending.at(-1).onload();
+    get('photo-zoom-in').emit('click');
+    swipe(300, 100);
+    assert.equal(get('viewer-image').alt, 'photo2', 'zoomed drag pans the current photo');
+    get('photo-zoom-reset').emit('click');
+    touch('pointerdown', 1, 100); touch('pointerdown', 2, 300);
+    touch('pointerup', 2, 300); touch('pointerup', 1, 300);
+    assert.equal(get('viewer-image').alt, 'photo2', 'two-finger gesture must never navigate');
+});

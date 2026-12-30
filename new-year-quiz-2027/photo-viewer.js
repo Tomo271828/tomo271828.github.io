@@ -107,7 +107,7 @@ export function setupPhotoViewer() {
         stage.setPointerCapture(event.pointerId);
         if (pointers.size === 1) {
             usedMultiplePointers = false;
-            tapStart = { x: event.clientX, y: event.clientY, time: performance.now(), moved: false };
+            tapStart = { x: event.clientX, y: event.clientY, time: performance.now(), moved: false, scale: view.scale };
         } else { usedMultiplePointers = true; lastTap = null; }
         stage.classList.add('is-dragging');
         startGesture();
@@ -126,6 +126,13 @@ export function setupPhotoViewer() {
     function releasePointer(event) {
         if (!pointers.has(event.pointerId)) return;
         if (event.pointerType !== 'mouse') lastTouchTime = performance.now();
+        if (event.type === 'pointerup' && pointers.size === 1 && !usedMultiplePointers && tapStart && tapStart.scale === 1 && view.scale === 1 && photos.length > 1) {
+            const dx = event.clientX - tapStart.x, dy = event.clientY - tapStart.y;
+            if (performance.now() - tapStart.time < 1000 && Math.abs(dx) >= Math.max(48, stage.clientWidth * .15) && Math.abs(dx) > Math.abs(dy) * 1.5) {
+                showPhoto(currentPhoto + (dx < 0 ? 1 : -1));
+                return;
+            }
+        }
         if (event.type === 'pointerup' && pointers.size === 1 && event.pointerType !== 'mouse' && !usedMultiplePointers && tapStart && !tapStart.moved && performance.now() - tapStart.time < 300) {
             const point = { x: event.clientX, y: event.clientY };
             if (lastTap && performance.now() - lastTap.time < 300 && Math.hypot(point.x - lastTap.x, point.y - lastTap.y) < 24) {

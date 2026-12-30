@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>年賀状2027</title>
-    <link rel="stylesheet" href="./style.css?v=answer-marks-12">
-    <script src="./app.js?v=answer-marks-12" type="module"></script>
+    <link rel="stylesheet" href="./style.css?v=question-viewer-13">
+    <script src="./app.js?v=question-viewer-13" type="module"></script>
 </head>
 <body>
     <header><h1>HAPPY NEW YEAR 2027 !</h1></header>
@@ -31,16 +31,24 @@
         <section class="quiz" aria-label="年賀状クイズ">
             <div class="questions">
                 <h2>問題 A</h2>
-                <img class="question-image" src="./images/question-a.jpg?v=0f61b19f7d07" alt="問題A。3色の四角と数字の対応から、疑問符に入る数を考える問題。" width="1280" height="720" loading="lazy">
+                <button class="question-photo" type="button" aria-label="問題Aの画像を拡大" aria-haspopup="dialog">
+                    <img class="question-image" src="./images/question-a.jpg?v=0f61b19f7d07" alt="問題A。3色の四角と数字の対応から、疑問符に入る数を考える問題。" width="1280" height="720" loading="lazy">
+                </button>
                 <label class="question-answer-row">?に入る数字：<span class="answer-field"><input class="letter-answer question-answer" data-answer-id="A" placeholder="A" aria-label="問題Aの回答" inputmode="numeric" autocomplete="off" maxlength="8"><span class="input-caret" aria-hidden="true"></span></span></label>
                 <h2>問題 B</h2>
-                <img class="question-image" src="./images/question-b.png?v=8fe468d8b5d9" alt="問題B。写真と赤・青の矢印、数字の対応から、疑問符に入る数を考える問題。" width="1280" height="720" loading="lazy">
+                <button class="question-photo" type="button" aria-label="問題Bの画像を拡大" aria-haspopup="dialog">
+                    <img class="question-image" src="./images/question-b.png?v=8fe468d8b5d9" alt="問題B。写真と赤・青の矢印、数字の対応から、疑問符に入る数を考える問題。" width="1280" height="720" loading="lazy">
+                </button>
                 <label class="question-answer-row">?に入る数字：<span class="answer-field"><input class="letter-answer question-answer" data-answer-id="B" placeholder="B" aria-label="問題Bの回答" inputmode="numeric" autocomplete="off" maxlength="8"><span class="input-caret" aria-hidden="true"></span></span></label>
                 <h2>問題 C</h2>
-                <img class="question-image" src="./images/question-c.jpg" alt="問題C。1〜12の数と右側の数の対応から、8に対応する数を考える問題。" width="1280" height="720" loading="lazy">
+                <button class="question-photo" type="button" aria-label="問題Cの画像を拡大" aria-haspopup="dialog">
+                    <img class="question-image" src="./images/question-c.jpg" alt="問題C。1〜12の数と右側の数の対応から、8に対応する数を考える問題。" width="1280" height="720" loading="lazy">
+                </button>
                 <label class="question-answer-row">?に入る数字：<span class="answer-field"><input class="letter-answer question-answer" data-answer-id="C" placeholder="C" aria-label="問題Cの回答" inputmode="numeric" autocomplete="off" maxlength="8"><span class="input-caret" aria-hidden="true"></span></span></label>
                 <h2>問題 D</h2>
-                <img class="question-image" src="./images/question-d.jpg?v=d11a27a48bdd" alt="問題D。黄色の枠の個数を手掛かりに、2桁の数字を考える問題。" width="1280" height="720" loading="lazy">
+                <button class="question-photo" type="button" aria-label="問題Dの画像を拡大" aria-haspopup="dialog">
+                    <img class="question-image" src="./images/question-d.jpg?v=d11a27a48bdd" alt="問題D。黄色の枠の個数を手掛かりに、2桁の数字を考える問題。" width="1280" height="720" loading="lazy">
+                </button>
                 <label class="question-answer-row">こたえの数字：<span class="answer-field"><input class="letter-answer question-answer" data-answer-id="D" placeholder="D" aria-label="問題Dの回答" inputmode="numeric" autocomplete="off" maxlength="8"><span class="input-caret" aria-hidden="true"></span></span></label>
             </div>
             <form id="answer-form" novalidate>

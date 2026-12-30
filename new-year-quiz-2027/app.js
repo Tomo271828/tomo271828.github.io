@@ -3,7 +3,17 @@ import { setupRanking } from './ranking.js?v=answer-marks-12';
 import { setupCarousel } from './carousel.js?v=touch-pinch-4';
 import { setupPhotoViewer } from './photo-viewer.js?v=page-controls-8';
 
-setupCarousel(setupPhotoViewer());
+const openPhoto = setupPhotoViewer();
+setupCarousel(openPhoto);
+
+const questionButtons = [...document.querySelectorAll('.question-photo')];
+const questionPhotos = questionButtons.map(button => {
+    const image = button.querySelector('img');
+    return { src: image.src, fullSrc: image.src, alt: image.alt, width: Number(image.getAttribute('width')), height: Number(image.getAttribute('height')) };
+});
+questionButtons.forEach((button, index) => {
+    button.addEventListener('click', () => openPhoto(button.querySelector('img'), button, questionPhotos, index));
+});
 
 const message = document.querySelector('#answer-message');
 document.addEventListener('input', event => {

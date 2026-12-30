@@ -59,12 +59,13 @@ h1 { font-size: clamp(21px, 2vw, 28px); font-weight: 700; margin: 0; letter-spac
 .carousel-dots button { padding: 0; width: 14px; height: 14px; border: 0; background: #999; border-radius: 50%; position: relative; }
 .carousel-dots button::before { content: ""; position: absolute; inset: -5px -3px; }
 .carousel-dots button[aria-current="true"] { background: #000; }
-.greeting { max-width: 1000px; margin: 0 auto; padding: 0 24px; text-align: center; font-size: 16px; line-height: 1.8; }
+.greeting { max-width: 1000px; margin: 24px auto 0; padding: 0 24px; text-align: center; font-size: 16px; line-height: 1.8; }
 .greeting p { margin: 0 0 28px; }
 .mobile-break { display: none; }
-.quiz { max-width: 1320px; min-height: 100vh; margin: 0 auto; padding: 0 36px 42px; display: flex; flex-direction: column; }
+.quiz { max-width: 1320px; min-height: 100vh; margin: 0 auto; padding: 80px 36px 42px; display: flex; flex-direction: column; }
 .questions h2 { font-size: 20px; line-height: 1.8; font-weight: 400; margin: 0; }
-.question-image { display: block; width: 100%; max-width: 960px; height: auto; margin: 12px auto 0; border: 1px solid #000; }
+.question-photo { display: block; width: 100%; max-width: 960px; margin: 12px auto 0; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+.question-image { display: block; width: 100%; height: auto; margin: 0; border: 1px solid #000; }
 .question-answer-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px auto 32px; font-size: 18px; }
 .letter-answer.question-answer, .letter-answer.question-answer.has-value { width: var(--answer-field-width, 52px); height: 48px; padding: 8px 2px; font-size: 18px; }
 #answer-form { margin-top: auto; padding-top: 160px; text-align: center; }
@@ -160,7 +161,7 @@ button:disabled { cursor: wait; opacity: .65; }
     .desktop-break { display: none; }
     .mobile-break { display: inline; }
     .back-to-top { right: max(12px, env(safe-area-inset-right)); }
-    .quiz { padding: 0 20px 32px; min-height: 85svh; }
+    .quiz { padding: 64px 20px 32px; min-height: 85svh; }
     .questions h2 { font-size: 18px; }
     .question-answer-row { font-size: 16px; }
     .answer-row { flex-direction: column; gap: 20px; }

@@ -34,11 +34,12 @@ export function setupPhotoViewer() {
     const reset = document.querySelector('#photo-zoom-reset');
     const previousPhoto = document.querySelector('#photo-previous');
     const nextPhoto = document.querySelector('#photo-next');
+    const useTouchEvents = 'ontouchstart' in globalThis;
     const pointers = new Map();
     let view = { scale: 1, x: 0, y: 0 }, base = { width: 0, height: 0 };
     let gesture = null, opener, oldOverflow, generation = 0, lastTap = null, tapStart = null;
     let usedMultiplePointers = false, lastTouchTime = -Infinity, sourceSize = { width: 1800, height: 1010 };
-    let photos = [], currentPhoto = 0, loading = false, zoomLimit = 1;
+    let photos = [], currentPhoto = 0, zoomLimit = 1;
 
     function localPoint(point) {
         const rect = stage.getBoundingClientRect();
@@ -56,7 +57,7 @@ export function setupPhotoViewer() {
         image.style.height = `${height}px`;
         image.style.transform = `translate(${round((size.width - width) / 2 + view.x)}px, ${round((size.height - height) / 2 + view.y)}px)`;
         reset.textContent = `${Math.round(view.scale * 100)}%`;
-        zoomIn.disabled = loading || view.scale >= zoomLimit - .000001;
+        zoomIn.disabled = view.scale >= zoomLimit - .000001;
         zoomOut.disabled = view.scale <= MIN_ZOOM;
         stage.classList.toggle('is-zoomed', view.scale > MIN_ZOOM);
     }
@@ -65,7 +66,7 @@ export function setupPhotoViewer() {
         if (!dialog.open) return;
         const fit = Math.min(stage.clientWidth / sourceSize.width, stage.clientHeight / sourceSize.height, 1);
         base = { width: sourceSize.width * fit, height: sourceSize.height * fit };
-        zoomLimit = loading ? MIN_ZOOM : maximumZoom(sourceSize, base, globalThis.devicePixelRatio || 1);
+        zoomLimit = maximumZoom(sourceSize, base, globalThis.devicePixelRatio || 1);
         render();
         startGesture();
     }
@@ -99,29 +100,32 @@ export function setupPhotoViewer() {
         gesture = points ? { ...points, view: { ...view } } : null;
     }
 
-    stage.addEventListener('pointerdown', event => {
+    function beginPointer(event, capture = true) {
         if (event.target?.closest?.('button')) return;
         if (event.pointerType === 'mouse' && event.button !== 0) return;
         if (event.pointerType !== 'mouse') lastTouchTime = performance.now();
         pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-        stage.setPointerCapture(event.pointerId);
+        if (capture) stage.setPointerCapture(event.pointerId);
         if (pointers.size === 1) {
             usedMultiplePointers = false;
             tapStart = { x: event.clientX, y: event.clientY, time: performance.now(), moved: false, scale: view.scale };
         } else { usedMultiplePointers = true; lastTap = null; }
         stage.classList.add('is-dragging');
         startGesture();
-    });
-    stage.addEventListener('pointermove', event => {
+    }
+    function movePointer(event, renderNow = true) {
         if (!pointers.has(event.pointerId)) return;
         if (tapStart && Math.hypot(event.clientX - tapStart.x, event.clientY - tapStart.y) > 8) tapStart.moved = true;
         pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (renderNow) moveGesture();
+    }
+    function moveGesture() {
         const next = centerAndDistance();
         if (!gesture || !next) return;
         if (pointers.size >= 2) view = pinchView(gesture, next.center, next.distance, zoomLimit);
         else view = { ...gesture.view, x: gesture.view.x + next.center.x - gesture.center.x, y: gesture.view.y + next.center.y - gesture.center.y };
         render();
-    });
+    }
 
     function releasePointer(event) {
         if (!pointers.has(event.pointerId)) return;
@@ -144,7 +148,39 @@ export function setupPhotoViewer() {
         if (!pointers.size) { stage.classList.remove('is-dragging'); tapStart = null; }
         startGesture();
     }
-    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) stage.addEventListener(type, releasePointer);
+    // Handle touch coordinates directly, without depending on pointer capture or mixing event families.
+    stage.addEventListener('pointerdown', event => {
+        if (useTouchEvents && event.pointerType === 'touch') return;
+        beginPointer(event);
+    });
+    stage.addEventListener('pointermove', event => {
+        if (useTouchEvents && event.pointerType === 'touch') return;
+        movePointer(event);
+    });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) stage.addEventListener(type, event => {
+        if (useTouchEvents && event.pointerType === 'touch') return;
+        releasePointer(event);
+    });
+    if (useTouchEvents) {
+        const asPointer = (touch, type, target) => ({ type, target, pointerType: 'touch', pointerId: touch.identifier, clientX: touch.clientX, clientY: touch.clientY });
+        stage.addEventListener('touchstart', event => {
+            if (event.target?.closest?.('button')) return;
+            if (event.cancelable) event.preventDefault();
+            for (const touch of event.changedTouches) beginPointer(asPointer(touch, 'pointerdown', event.target), false);
+        }, { passive: false });
+        stage.addEventListener('touchmove', event => {
+            if (!pointers.size) return;
+            if (event.cancelable) event.preventDefault();
+            // Update both fingers before calculating their distance and midpoint.
+            for (const touch of event.changedTouches) movePointer(asPointer(touch, 'pointermove', event.target), false);
+            moveGesture();
+        }, { passive: false });
+        for (const type of ['touchend', 'touchcancel']) stage.addEventListener(type, event => {
+            if (!pointers.size) return;
+            if (event.cancelable) event.preventDefault();
+            for (const touch of event.changedTouches) releasePointer(asPointer(touch, type === 'touchend' ? 'pointerup' : 'pointercancel', event.target));
+        }, { passive: false });
+    }
     stage.addEventListener('dblclick', event => {
         if (event.target?.closest?.('button')) return;
         event.preventDefault();
@@ -206,7 +242,6 @@ export function setupPhotoViewer() {
         image.alt = photo.alt;
         image.src = photo.src;
         view = { scale: 1, x: 0, y: 0 };
-        loading = true;
         stage.setAttribute('aria-busy', 'true');
         previousPhoto.disabled = nextPhoto.disabled = photos.length < 2;
         fitImage();
@@ -217,13 +252,11 @@ export function setupPhotoViewer() {
             if (!dialog.open || generation !== requestGeneration) return;
             sourceSize = { width: full.naturalWidth, height: full.naturalHeight };
             image.src = full.src;
-            loading = false;
             stage.removeAttribute('aria-busy');
             fitImage();
         };
         full.onerror = () => {
             if (!dialog.open || generation !== requestGeneration) return;
-            loading = false;
             stage.removeAttribute('aria-busy');
             fitImage();
         };

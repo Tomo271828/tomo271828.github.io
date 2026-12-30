@@ -34,7 +34,7 @@ test('maximum zoom accounts for the source resolution and screen pixel density',
     assert.equal(maximumZoom(source, { width: 0, height: 0 }, 3), 1);
 });
 
-function viewerHarness(t, pixelRatio = 1) {
+function viewerHarness(t, pixelRatio = 1, touchEvents = false) {
     class Element {
         constructor() {
             this.listeners = new Map(); this.style = {}; this.open = false; this.clientWidth = 400; this.clientHeight = 700; this.isConnected = true;
@@ -54,12 +54,14 @@ function viewerHarness(t, pixelRatio = 1) {
     }
     const ids = ['#photo-viewer', '#photo-stage', '#viewer-image', '#photo-zoom-in', '#photo-zoom-out', '#photo-zoom-reset', '#photo-close', '#photo-previous', '#photo-next'];
     const elements = new Map(ids.map(id => [id, new Element()])), pending = [];
-    const previous = Object.fromEntries(['document', 'Image', 'ResizeObserver', 'devicePixelRatio'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+    const previous = Object.fromEntries(['document', 'Image', 'ResizeObserver', 'devicePixelRatio', 'ontouchstart'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
     t.after(() => { for (const [key, descriptor] of Object.entries(previous)) { if (!descriptor) delete globalThis[key]; else Object.defineProperty(globalThis, key, descriptor); } });
     globalThis.document = { querySelector: id => elements.get(id), body: { style: { overflow: '' } } };
     globalThis.Image = class { constructor() { this.naturalWidth = 6000; this.naturalHeight = 3368; pending.push(this); } async decode() {} };
     globalThis.ResizeObserver = class { observe() {} };
     Object.defineProperty(globalThis, 'devicePixelRatio', { value: pixelRatio, configurable: true });
+    if (touchEvents) globalThis.ontouchstart = null;
+    else delete globalThis.ontouchstart;
     const opener = new Element();
     const source = { naturalWidth: 1800, naturalHeight: 1010, alt: 'test', src: './thumb.jpg', dataset: { fullSrc: './full.webp' } };
     return { elements, pending, opener, source, open: setupPhotoViewer(), get: id => elements.get(`#${id}`) };
@@ -111,11 +113,11 @@ test('popup arrows wrap, reset zoom and ignore stale full-resolution loads', asy
     assert.equal(get('viewer-image').src, undefined);
 });
 
-test('high-density display waits for full image and renders at physical pixel budget', async t => {
+test('high-density display zooms the preview and respects each source pixel budget', async t => {
     const { get, pending, open, source, opener } = viewerHarness(t, 3);
     open(source, opener);
     get('photo-zoom-in').emit('click');
-    assert.equal(get('photo-zoom-reset').textContent, '100%');
+    assert.equal(get('photo-zoom-reset').textContent, '150%');
     assert.equal(get('photo-zoom-in').disabled, true);
     await pending[0].onload();
     for (let i = 0; i < 12; i++) get('photo-zoom-in').emit('click');
@@ -153,4 +155,51 @@ test('popup swipes navigate at fit size; vertical, cancelled, pinched and zoomed
     touch('pointerdown', 1, 100); touch('pointerdown', 2, 300);
     touch('pointerup', 2, 300); touch('pointerup', 1, 300);
     assert.equal(get('viewer-image').alt, 'photo2', 'two-finger gesture must never navigate');
+});
+
+test('native touch events pinch immediately, keep zoom after full image loads, and pan with one finger', async t => {
+    const { get, pending, open, source, opener } = viewerHarness(t, 3, true);
+    open(source, opener);
+    const stage = get('photo-stage'), image = get('viewer-image'), reset = get('photo-zoom-reset');
+    const point = (identifier, clientX, clientY = 350) => ({ identifier, clientX, clientY });
+    let prevented = 0;
+    const touch = (type, changedTouches) => stage.emit(type, { changedTouches, cancelable: true, preventDefault() { prevented++; } });
+    stage.setPointerCapture = () => { throw new Error('touch must not depend on pointer capture'); };
+    // Real mobile browsers also emit compatibility pointer events before TouchEvents.
+    stage.emit('pointerdown', { pointerType: 'touch', pointerId: 99, clientX: 20, clientY: 350 });
+    touch('touchstart', [point(1, 150)]);
+    touch('touchstart', [point(2, 250)]);
+    touch('touchmove', [point(1, 125), point(2, 275)]);
+    assert.equal(reset.textContent, '150%', 'pinch works while the full-resolution download is pending');
+    await pending[0].onload();
+    assert.equal(reset.textContent, '150%', 'loading the full source preserves the current zoom');
+    touch('touchmove', [point(1, 100), point(2, 300)]);
+    assert.equal(reset.textContent, '200%');
+    touch('touchend', [point(2, 300)]);
+    touch('touchmove', [point(1, 150)]);
+    assert.match(image.style.transform, /^translate\(-150px,/);
+    touch('touchend', [point(1, 150)]);
+    touch('touchstart', [point(3, 100), point(4, 300)]);
+    touch('touchmove', [point(3, 150), point(4, 250)]);
+    assert.equal(reset.textContent, '100%', 'pinch inward restores the fitting size');
+    touch('touchcancel', [point(3, 150), point(4, 250)]);
+    assert.ok(prevented > 0, 'native page gestures are prevented inside the image stage');
+    assert.equal(image.src, './full.webp');
+});
+
+test('native touch swipes still navigate, buttons remain clickable, and cancellation recovers', t => {
+    const { get, open, source, opener } = viewerHarness(t, 1, true);
+    const gallery = [0, 1].map(i => ({ src: `thumb${i}.jpg`, fullSrc: `full${i}.webp`, alt: `photo${i}`, width: 1800, height: 1010 }));
+    open(source, opener, gallery);
+    const stage = get('photo-stage');
+    const point = (identifier, clientX) => ({ identifier, clientX, clientY: 350 });
+    let prevented = false;
+    stage.emit('touchstart', { target: { closest: () => ({}) }, changedTouches: [point(3, 300)], cancelable: true, preventDefault() { prevented = true; } });
+    assert.equal(prevented, false, 'navigation buttons must receive their normal click');
+    stage.emit('touchstart', { changedTouches: [point(1, 300)] });
+    stage.emit('touchcancel', { changedTouches: [point(1, 300)] });
+    stage.emit('touchstart', { changedTouches: [point(2, 300)] });
+    stage.emit('touchmove', { changedTouches: [point(2, 100)] });
+    stage.emit('touchend', { changedTouches: [point(2, 100)] });
+    assert.equal(get('viewer-image').alt, 'photo1');
 });

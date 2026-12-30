@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>年賀状2027</title>
-    <link rel="stylesheet" href="./style.css?v=touch-pinch-4">
+    <link rel="stylesheet" href="./style.css?v=field-design-5">
     <script src="./app.js?v=touch-pinch-4" type="module"></script>
 </head>
 <body>
@@ -68,7 +68,6 @@
     <dialog id="photo-viewer" class="photo-viewer" aria-label="画像の拡大表示">
         <div class="photo-toolbar">
             <button id="photo-zoom-out" type="button" aria-label="縮小">−</button>
-            <button id="photo-zoom-reset" type="button" aria-label="拡大率をリセット">100%</button>
             <button id="photo-zoom-in" type="button" aria-label="拡大">＋</button>
             <button id="photo-close" type="button" aria-label="閉じる">×</button>
         </div>
@@ -77,6 +76,7 @@
             <button id="photo-previous" class="carousel-arrow photo-nav photo-previous" type="button" aria-label="前の画像">‹</button>
             <button id="photo-next" class="carousel-arrow photo-nav photo-next" type="button" aria-label="次の画像">›</button>
         </div>
+        <button id="photo-zoom-reset" class="photo-zoom-status" type="button" aria-label="拡大率をリセット">100%</button>
     </dialog>
     <dialog id="success-dialog" aria-labelledby="success-title">
         <div class="success-panel">

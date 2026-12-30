@@ -62,35 +62,40 @@ h1 { font-size: clamp(21px, 2vw, 28px); font-weight: 700; margin: 0; letter-spac
 .greeting { max-width: 1000px; margin: 0 auto; padding: 0 24px; text-align: center; font-size: 16px; line-height: 1.8; }
 .greeting p { margin: 0 0 28px; }
 .quiz { max-width: 1320px; min-height: 100vh; margin: 0 auto; padding: 0 36px 42px; display: flex; flex-direction: column; }
-.questions h2 { font-size: 25px; line-height: 1.8; font-weight: 400; margin: 0; }
+.questions h2 { font-size: 20px; line-height: 1.8; font-weight: 400; margin: 0; }
 .question-image { display: block; width: 100%; max-width: 960px; height: auto; margin: 12px auto 0; border: 1px solid #000; }
-.question-answer-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 16px auto 32px; font-size: 20px; }
-.letter-answer.question-answer { width: 64px; min-height: 52px; padding: 8px 4px; border: 1px solid #000; }
-.letter-answer.question-answer.has-value { width: 132px; }
+.question-answer-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px auto 32px; font-size: 18px; }
+.letter-answer.question-answer { width: 60px; height: 48px; padding: 8px 6px; font-size: 18px; }
+.letter-answer.question-answer.has-value { width: 108px; font-size: 18px; }
 #answer-form { margin-top: auto; padding-top: 160px; text-align: center; }
 .answer-row { display: flex; justify-content: center; align-items: center; gap: 22px; }
 .equation { display: flex; align-items: center; gap: 10px; font-size: 25px; }
-.letter-answer { width: 48px; min-width: 0; padding: 12px 0; border: 0; background: transparent; text-align: center; font-size: 24px; }
-.letter-answer::placeholder { color: #080808; opacity: 1; }
-.letter-answer:focus { background: #f3f3f3; }
+.letter-answer { width: 52px; min-width: 0; padding: 10px 4px; text-align: center; font-size: 22px; }
+.letter-answer::placeholder { color: #555; opacity: 1; }
 .letter-answer.has-value { width: 76px; font-size: 22px; }
 .box-button { background: #ccc; border: 1px solid #000; padding: 18px 24px; font-size: 25px; text-align: center; }
-.box-button:hover:enabled { background: #bbb; }
-.final-answer { width: 365px; max-width: 100%; height: 80px; }
-.final-answer::placeholder { color: #080808; opacity: 1; }
-.submit-answer { display: block; margin: 22px auto 0; width: 365px; max-width: 100%; }
+button.box-button:hover:enabled { background: #bbb; }
+input { border: 2px solid #111; background: #fafafa; box-shadow: inset 0 2px 3px #0002; caret-color: #111; cursor: text; min-height: 44px; }
+input:focus { background: #fff; outline: 2px solid #111; outline-offset: 3px; }
+input.box-button { border: 2px solid #111; background: #fafafa; }
+.final-answer { width: 300px; max-width: 100%; height: 60px; padding: 12px 16px; font-size: 20px; }
+.final-answer::placeholder { color: #555; opacity: 1; }
+.submit-answer { display: block; margin: 22px auto 0; width: 220px; max-width: 80%; min-height: 44px; padding: 10px 16px; border: 2px solid #111; box-shadow: 0 3px 0 #111; font-size: 18px; }
+.submit-answer:active:enabled { transform: translateY(2px); box-shadow: 0 1px 0 #111; }
 .ranking-link { display: table; margin: 14px auto 0; color: inherit; font-size: 16px; text-decoration: underline; }
 .ranking-link:focus-visible { outline: 2px solid #111; outline-offset: 4px; }
 #answer-message { min-height: 1.8em; margin: 16px 0 0; line-height: 1.8; }
 dialog { padding: 0; border: 1px solid #000; background: #ccc; width: min(752px, calc(100% - 32px)); max-height: calc(100dvh - 32px); }
 dialog::backdrop { background: #e6e6e6; }
-.photo-viewer { width: min(1180px, calc(100vw - 32px)); max-width: calc(100vw - 32px); height: min(760px, calc(100dvh - 48px)); max-height: calc(100dvh - 48px); margin: auto; border: 1px solid #777; padding: 0; background: #111; color: #fff; overflow: hidden; }
+.photo-viewer { position: fixed; width: min(1180px, calc(100vw - 32px)); max-width: calc(100vw - 32px); height: min(760px, calc(100dvh - 48px)); max-height: calc(100dvh - 48px); margin: auto; border: 0; outline: none; padding: 0; background: #e6e6e6; color: #111; overflow: hidden; }
 .photo-viewer[open] { display: flex; flex-direction: column; }
-.photo-viewer::backdrop { background: #000b; }
-.photo-toolbar { display: flex; justify-content: flex-end; flex-shrink: 0; gap: 8px; padding: 12px; padding-top: max(12px, env(safe-area-inset-top)); background: #111; z-index: 1; }
-.photo-toolbar button { min-width: 44px; height: 44px; padding: 6px 10px; border: 1px solid #aaa; background: #222; color: #fff; font-size: 20px; }
+.photo-viewer::backdrop { background: #d0d0d0cc; }
+.photo-toolbar { display: flex; justify-content: flex-end; flex-shrink: 0; gap: 8px; padding: 12px; padding-top: max(12px, env(safe-area-inset-top)); background: #e6e6e6; z-index: 1; }
+.photo-toolbar button, .photo-zoom-status { min-width: 44px; height: 44px; padding: 6px 10px; border: 1px solid #777; background: #f5f5f5; color: #111; font-size: 20px; }
 .photo-toolbar button:disabled { cursor: default; opacity: .4; }
-.photo-toolbar button:focus-visible, .photo-stage:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.photo-toolbar button:focus-visible, .photo-zoom-status:focus-visible { outline: 2px solid #111; outline-offset: -3px; }
+.photo-zoom-status { position: absolute; left: 12px; bottom: 12px; z-index: 3; font-size: 16px; }
+.photo-stage:focus-visible { outline: none; }
 .photo-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; user-select: none; cursor: zoom-in; }
 .photo-stage.is-zoomed { cursor: grab; }
 .photo-stage.is-dragging { cursor: grabbing; }
@@ -119,7 +124,7 @@ button:disabled { cursor: wait; opacity: .65; }
 #ranking-list li::before { content: none; }
 #ranking-list li[aria-current] { font-weight: 700; }
 #name-form { margin-top: 32px; font-size: 16px; line-height: 1.8; }
-#display-name { width: 100%; margin: 12px 0; background: #eee; font-size: 20px; }
+#display-name { width: 100%; margin: 12px 0; background: #fafafa; font-size: 20px; text-align: left; }
 #name-form button { font-size: 18px; width: 100%; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 700px) {
@@ -132,12 +137,13 @@ button:disabled { cursor: wait; opacity: .65; }
     .greeting { padding: 0 22px; font-size: 14px; line-height: 1.9; }
     .desktop-break { display: none; }
     .quiz { padding: 0 20px 32px; min-height: 85svh; }
-    .questions h2 { font-size: 23px; }
+    .questions h2 { font-size: 18px; }
+    .question-answer-row { font-size: 16px; }
     .answer-row { flex-direction: column; gap: 20px; }
-    .equation { gap: 2px; font-size: 20px; width: 100%; justify-content: center; }
-    .letter-answer { width: 30px; font-size: 20px; }
-    .letter-answer.has-value { width: 54px; font-size: 18px; }
-    .final-answer, .submit-answer { width: 100%; font-size: 24px; }
+    .equation { display: grid; grid-template-columns: minmax(52px, 1.6fr) max-content repeat(4, minmax(34px, 1fr) max-content); gap: 3px; font-size: 18px; width: 100%; max-width: 420px; }
+    .equation .letter-answer, .equation .letter-answer.has-value { width: 100%; height: 44px; padding: 6px 2px; font-size: 16px; }
+    .final-answer { width: 300px; font-size: 20px; }
+    .submit-answer { width: 200px; font-size: 16px; }
     .success-panel { padding: 24px 18px; }
     .thanks { font-size: 17px; margin: 34px 0; }
     .success-panel hr { margin-bottom: 30px; }

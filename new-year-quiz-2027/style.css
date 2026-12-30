@@ -56,7 +56,7 @@ h1 { font-size: clamp(21px, 2vw, 28px); font-weight: 700; margin: 0; letter-spac
 .previous { left: 16px; }
 .next { right: 16px; }
 .carousel-dots { display: flex; justify-content: center; gap: 8px; padding: 17px 16px 10px; }
-.carousel-dots button { padding: 0; width: 14px; height: 14px; border: 0; background: #888; border-radius: 50%; position: relative; }
+.carousel-dots button { padding: 0; width: 14px; height: 14px; border: 0; background: #999; border-radius: 50%; position: relative; }
 .carousel-dots button::before { content: ""; position: absolute; inset: -5px -3px; }
 .carousel-dots button[aria-current="true"] { background: #000; }
 .greeting { max-width: 1000px; margin: 0 auto; padding: 0 24px; text-align: center; font-size: 16px; line-height: 1.8; }

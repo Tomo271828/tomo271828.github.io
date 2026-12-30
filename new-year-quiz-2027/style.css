@@ -74,6 +74,14 @@ h1 { font-size: clamp(21px, 2vw, 28px); font-weight: 700; margin: 0; letter-spac
 .letter-answer { width: 52px; min-width: 0; padding: 10px 4px; text-align: center; font-size: 22px; }
 .letter-answer::placeholder { color: #555; opacity: 1; }
 .letter-answer.has-value { width: 76px; font-size: 22px; }
+.answer-field { position: relative; display: inline-flex; align-items: center; min-width: 0; font-size: 22px; }
+.question-answer-row .answer-field { font-size: 18px; }
+.input-caret { display: none; position: absolute; top: 50%; left: calc(50% + .5ch + 3px); width: 1px; height: 1em; background: #555; pointer-events: none; transform: translateY(-50%); }
+.answer-field input:placeholder-shown:not(:focus):not(:disabled) + .input-caret { display: block; animation: input-caret-blink 1s step-end infinite; }
+@keyframes input-caret-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+.final-answer-field { width: 300px; max-width: 100%; font-size: 20px; }
+.final-answer-field .final-answer { width: 100%; }
+.final-answer-field .input-caret { left: calc(50% + 2.5em + 3px); }
 .box-button { background: #ccc; border: 1px solid #000; padding: 18px 24px; font-size: 25px; text-align: center; }
 button.box-button:hover:enabled { background: #bbb; }
 input { border: 1px solid #555; background: #fafafa; box-shadow: none; caret-color: #333; cursor: text; min-height: 44px; }
@@ -90,10 +98,10 @@ input.final-answer { border: 3px double #555; background: #e4e4e4; }
 #answer-message { min-height: 1.8em; margin: 16px 0 0; line-height: 1.8; }
 dialog { padding: 0; border: 1px solid #000; background: #ccc; width: min(752px, calc(100% - 32px)); max-height: calc(100dvh - 32px); }
 dialog::backdrop { background: #e6e6e6; }
-.photo-viewer { position: fixed; width: min(1180px, calc(100vw - 32px)); max-width: calc(100vw - 32px); height: min(760px, calc(100dvh - 48px)); max-height: calc(100dvh - 48px); margin: auto; border: 0; outline: none; padding: 0; background: #b3b3b3; color: #111; overflow: hidden; }
+.photo-viewer { position: fixed; width: min(1180px, calc(100vw - 32px)); max-width: calc(100vw - 32px); height: min(760px, calc(100dvh - 48px)); max-height: calc(100dvh - 48px); margin: auto; border: 0; outline: none; padding: 0; background: #999; color: #111; overflow: hidden; }
 .photo-viewer[open] { display: flex; flex-direction: column; }
 .photo-viewer::backdrop { background: #b0b0b0cc; }
-.photo-toolbar { display: flex; justify-content: flex-end; flex-shrink: 0; gap: 8px; padding: 12px; padding-top: max(12px, env(safe-area-inset-top)); background: #b3b3b3; z-index: 1; }
+.photo-toolbar { display: flex; justify-content: flex-end; flex-shrink: 0; gap: 8px; padding: 12px; padding-top: max(12px, env(safe-area-inset-top)); background: #999; z-index: 1; }
 .photo-toolbar button, .photo-zoom-controls button { min-width: 44px; height: 44px; padding: 6px 10px; border: 1px solid #777; background: #f5f5f5; color: #111; font-size: 20px; }
 .photo-toolbar button:disabled, .photo-zoom-controls button:disabled { cursor: default; opacity: .4; }
 .photo-toolbar button:focus-visible, .photo-zoom-controls button:focus-visible { outline: 2px solid #111; outline-offset: -3px; }
@@ -112,6 +120,8 @@ dialog::backdrop { background: #e6e6e6; }
 #success-dialog::backdrop { background: #4448; }
 .back-to-top { position: fixed; right: max(16px, calc((100vw - 1120px) / 2), env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 10; width: 44px; height: 44px; padding: 4px; border: 1px solid #555; background: #eeef; color: #333; font-size: 24px; line-height: 1; opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(calc(100% + 24px)); transition: transform .25s ease, opacity .25s ease, visibility .25s; }
 .back-to-top.is-visible { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
+.back-to-top { display: grid; place-items: center; padding: 0; }
+.back-to-top > span { display: block; transform: translateY(5px); }
 .back-to-top:hover { background: #fff; }
 body:has(dialog[open]) > .back-to-top { opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(calc(100% + 24px)); }
 .success-panel { padding: 24px 36px 38px; text-align: center; }
@@ -154,6 +164,7 @@ button:disabled { cursor: wait; opacity: .65; }
     .answer-row { flex-direction: column; gap: 20px; }
     .equation { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr) max-content); gap: 3px; font-size: 18px; width: 100%; max-width: 420px; }
     .equation .letter-answer, .equation .letter-answer.has-value { width: 100%; height: 44px; padding: 6px 2px; font-size: 16px; }
+    .equation .answer-field { width: 100%; font-size: 16px; }
     .final-answer { width: 300px; font-size: 20px; }
     .submit-answer { width: 200px; font-size: 16px; }
     .success-panel { padding: 24px 18px; }
@@ -165,3 +176,4 @@ button:disabled { cursor: wait; opacity: .65; }
     .success-actions .box-button { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .carousel-track, .back-to-top { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .answer-field .input-caret { animation: none !important; } }

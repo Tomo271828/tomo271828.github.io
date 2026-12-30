@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>年賀状2027</title>
-    <link rel="stylesheet" href="./style.css?v=page-controls-8">
+    <link rel="stylesheet" href="./style.css?v=input-caret-9">
     <script src="./app.js?v=page-controls-8" type="module"></script>
 </head>
 <body>
@@ -32,31 +32,31 @@
             <div class="questions">
                 <h2>問題 A</h2>
                 <img class="question-image" src="./images/question-a.jpg?v=0f61b19f7d07" alt="問題A。3色の四角と数字の対応から、疑問符に入る数を考える問題。" width="1280" height="720" loading="lazy">
-                <label class="question-answer-row">?に入る数字：<input class="letter-answer question-answer" data-answer-id="A" placeholder="A" aria-label="問題Aの回答" inputmode="numeric" autocomplete="off" maxlength="8"></label>
+                <label class="question-answer-row">?に入る数字：<span class="answer-field"><input class="letter-answer question-answer" data-answer-id="A" placeholder="A" aria-label="問題Aの回答" inputmode="numeric" autocomplete="off" maxlength="8"><span class="input-caret" aria-hidden="true"></span></span></label>
                 <h2>問題 B</h2>
-                <label class="question-answer-row">?に入る数字：<input class="letter-answer question-answer" data-answer-id="B" placeholder="B" aria-label="問題Bの回答" inputmode="numeric" autocomplete="off" maxlength="8"></label>
+                <label class="question-answer-row">?に入る数字：<span class="answer-field"><input class="letter-answer question-answer" data-answer-id="B" placeholder="B" aria-label="問題Bの回答" inputmode="numeric" autocomplete="off" maxlength="8"><span class="input-caret" aria-hidden="true"></span></span></label>
                 <h2>問題 C</h2>
                 <img class="question-image" src="./images/question-c.jpg" alt="問題C。1〜12の数と右側の数の対応から、8に対応する数を考える問題。" width="1280" height="720" loading="lazy">
-                <label class="question-answer-row">?に入る数字：<input class="letter-answer question-answer" data-answer-id="C" placeholder="C" aria-label="問題Cの回答" inputmode="numeric" autocomplete="off" maxlength="8"></label>
+                <label class="question-answer-row">?に入る数字：<span class="answer-field"><input class="letter-answer question-answer" data-answer-id="C" placeholder="C" aria-label="問題Cの回答" inputmode="numeric" autocomplete="off" maxlength="8"><span class="input-caret" aria-hidden="true"></span></span></label>
                 <h2>問題 D</h2>
                 <img class="question-image" src="./images/question-d.jpg?v=d11a27a48bdd" alt="問題D。黄色の枠の個数を手掛かりに、2桁の数字を考える問題。" width="1280" height="720" loading="lazy">
-                <label class="question-answer-row">こたえの数字：<input class="letter-answer question-answer" data-answer-id="D" placeholder="D" aria-label="問題Dの回答" inputmode="numeric" autocomplete="off" maxlength="8"></label>
+                <label class="question-answer-row">こたえの数字：<span class="answer-field"><input class="letter-answer question-answer" data-answer-id="D" placeholder="D" aria-label="問題Dの回答" inputmode="numeric" autocomplete="off" maxlength="8"><span class="input-caret" aria-hidden="true"></span></span></label>
             </div>
             <form id="answer-form" novalidate>
                 <div class="answer-row">
                     <div class="equation" aria-label="A 足す B かける C 足す D 引く E">
-                        <input class="letter-answer" name="A" data-answer-id="A" placeholder="A" aria-label="Aの回答" inputmode="numeric" autocomplete="off" maxlength="8">
+                        <span class="answer-field"><input class="letter-answer" name="A" data-answer-id="A" placeholder="A" aria-label="Aの回答" inputmode="numeric" autocomplete="off" maxlength="8"><span class="input-caret" aria-hidden="true"></span></span>
                         <span>+</span>
-                        <input class="letter-answer" name="B" data-answer-id="B" placeholder="B" aria-label="Bの回答" inputmode="numeric" autocomplete="off" maxlength="8">
+                        <span class="answer-field"><input class="letter-answer" name="B" data-answer-id="B" placeholder="B" aria-label="Bの回答" inputmode="numeric" autocomplete="off" maxlength="8"><span class="input-caret" aria-hidden="true"></span></span>
                         <span>×</span>
-                        <input class="letter-answer" name="C" data-answer-id="C" placeholder="C" aria-label="Cの回答" inputmode="numeric" autocomplete="off" maxlength="8">
+                        <span class="answer-field"><input class="letter-answer" name="C" data-answer-id="C" placeholder="C" aria-label="Cの回答" inputmode="numeric" autocomplete="off" maxlength="8"><span class="input-caret" aria-hidden="true"></span></span>
                         <span>+</span>
-                        <input class="letter-answer" name="D" data-answer-id="D" placeholder="D" aria-label="Dの回答" inputmode="numeric" autocomplete="off" maxlength="8">
+                        <span class="answer-field"><input class="letter-answer" name="D" data-answer-id="D" placeholder="D" aria-label="Dの回答" inputmode="numeric" autocomplete="off" maxlength="8"><span class="input-caret" aria-hidden="true"></span></span>
                         <span>−</span>
-                        <input class="letter-answer" name="E" data-answer-id="E" placeholder="E" aria-label="Eの回答" inputmode="numeric" autocomplete="off" maxlength="8">
+                        <span class="answer-field"><input class="letter-answer" name="E" data-answer-id="E" placeholder="E" aria-label="Eの回答" inputmode="numeric" autocomplete="off" maxlength="8"><span class="input-caret" aria-hidden="true"></span></span>
                         <span>=</span>
                     </div>
-                    <input class="box-button final-answer" name="total" placeholder="回答を入力" aria-label="全体の回答" inputmode="numeric" autocomplete="off" maxlength="8">
+                    <span class="answer-field final-answer-field"><input class="box-button final-answer" name="total" placeholder="回答を入力" aria-label="全体の回答" inputmode="numeric" autocomplete="off" maxlength="8"><span class="input-caret" aria-hidden="true"></span></span>
                 </div>
                 <button type="submit" class="box-button submit-answer">回答を送信！</button>
                 <a id="show-ranking" class="ranking-link" href="#ranking-list" aria-haspopup="dialog" aria-controls="success-dialog" hidden>ランキングを見る</a>
@@ -102,6 +102,6 @@
             </div>
         </div>
     </dialog>
-    <button class="back-to-top" type="button" aria-label="ページ最上部へ" title="ページ最上部へ">^</button>
+    <button class="back-to-top" type="button" aria-label="ページ最上部へ" title="ページ最上部へ"><span aria-hidden="true">^</span></button>
 </body>
 </html>

@@ -66,19 +66,18 @@ h1 { font-size: clamp(21px, 2vw, 28px); font-weight: 700; margin: 0; letter-spac
 .questions h2 { font-size: 20px; line-height: 1.8; font-weight: 400; margin: 0; }
 .question-image { display: block; width: 100%; max-width: 960px; height: auto; margin: 12px auto 0; border: 1px solid #000; }
 .question-answer-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px auto 32px; font-size: 18px; }
-.letter-answer.question-answer { width: 60px; height: 48px; padding: 8px 6px; font-size: 18px; }
-.letter-answer.question-answer.has-value { width: 108px; font-size: 18px; }
+.letter-answer.question-answer, .letter-answer.question-answer.has-value { width: var(--answer-field-width, 52px); height: 48px; padding: 8px 2px; font-size: 18px; }
 #answer-form { margin-top: auto; padding-top: 160px; text-align: center; }
 .answer-row { display: flex; justify-content: center; align-items: center; gap: 22px; }
 .equation { display: flex; align-items: center; gap: 10px; font-size: 25px; }
-.letter-answer { width: 52px; min-width: 0; padding: 10px 4px; text-align: center; font-size: 22px; }
+.letter-answer { width: 52px; min-width: 0; padding: 10px 2px; text-align: center; font-size: 22px; }
 .letter-answer::placeholder { color: #555; opacity: 1; }
-.letter-answer.has-value { width: 76px; font-size: 22px; }
+.letter-answer.has-value { width: 52px; font-size: 22px; }
 .answer-field { position: relative; display: inline-flex; align-items: center; min-width: 0; font-size: 22px; }
 .question-answer-row .answer-field { font-size: 18px; }
 .input-caret { display: none; position: absolute; top: 50%; left: calc(50% + .5ch + 3px); width: 1px; height: 1em; background: #888; pointer-events: none; transform: translateY(-50%); }
-.answer-field input:placeholder-shown:not(:focus):not(:disabled) + .input-caret { display: block; animation: input-caret-blink 1.6s ease-in-out infinite; }
-@keyframes input-caret-blink { 0%, 100% { opacity: .75; } 50% { opacity: .1; } }
+.answer-field input:placeholder-shown:not(:focus):not(:disabled) + .input-caret { display: block; animation: input-caret-blink 1.3s ease-in-out infinite; }
+@keyframes input-caret-blink { 0%, 20%, 100% { opacity: .75; } 45%, 70% { opacity: .1; } }
 .final-answer-field { width: 300px; max-width: 100%; font-size: 20px; }
 .final-answer-field .final-answer { width: 100%; }
 .final-answer-field .input-caret { left: calc(50% + 2.5em + 3px); }
@@ -165,6 +164,7 @@ button:disabled { cursor: wait; opacity: .65; }
     .equation { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr) max-content); gap: 3px; font-size: 18px; width: 100%; max-width: 420px; }
     .equation .letter-answer, .equation .letter-answer.has-value { width: 100%; height: 44px; padding: 6px 2px; font-size: 16px; }
     .equation .answer-field { width: 100%; font-size: 16px; }
+    .question-answer-row .answer-field, .letter-answer.question-answer, .letter-answer.question-answer.has-value { font-size: 16px; }
     .final-answer { width: 300px; font-size: 20px; }
     .submit-answer { width: 200px; font-size: 16px; }
     .success-panel { padding: 24px 18px; }

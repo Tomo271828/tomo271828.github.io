@@ -20,6 +20,11 @@ document.addEventListener('input', event => {
 });
 setupRanking();
 
+const equationInput = document.querySelector('.equation input');
+new ResizeObserver(() => {
+    document.querySelector('.quiz').style.setProperty('--answer-field-width', `${equationInput.getBoundingClientRect().width}px`);
+}).observe(equationInput);
+
 const backToTop = document.querySelector('.back-to-top');
 const updateBackToTop = () => backToTop.classList.toggle('is-visible', window.scrollY > 180);
 window.addEventListener('scroll', updateBackToTop, { passive: true });

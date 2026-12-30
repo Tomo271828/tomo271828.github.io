@@ -1,4 +1,4 @@
-import { correctAnswers, cleanName } from './answers.js';
+import { correctAnswers, answerChecks, cleanName } from './answers.js';
 
 class ApiError extends Error {
     constructor(status, message) { super(message); this.status = status; }
@@ -99,16 +99,17 @@ export default {
                 if (row.display_name !== name) fail(409, 'お名前はすでに登録されています。');
                 return reply({ solver: publicSolver(row) });
             }
-            if (!correctAnswers(body.answers)) return reply({ correct: false });
+            const checks = answerChecks(body.answers);
+            if (!correctAnswers(body.answers)) return reply({ correct: false, ...(checks ? { checks } : {}) });
             const existing = await find();
-            if (existing) return reply({ correct: true, solver: publicSolver(existing) });
+            if (existing) return reply({ correct: true, checks, solver: publicSolver(existing) });
             await verifyTurnstile(body.turnstileToken, env);
             // Both operations commit atomically. Retries with the same token never consume another rank.
             await env.DB.batch([
                 env.DB.prepare('UPDATE ranking_counter SET last_rank = last_rank + 1 WHERE id = 1 AND NOT EXISTS (SELECT 1 FROM solvers WHERE token_hash = ?)').bind(hash),
                 env.DB.prepare('INSERT INTO solvers (token_hash, rank) SELECT ?, last_rank FROM ranking_counter WHERE id = 1 ON CONFLICT(token_hash) DO NOTHING').bind(hash),
             ]);
-            return reply({ correct: true, solver: publicSolver(await find()) });
+            return reply({ correct: true, checks, solver: publicSolver(await find()) });
         } catch (error) {
             return reply({ error: error instanceof ApiError ? error.message : '通信または保存に失敗しました。もう一度お試しください。' }, error instanceof ApiError ? error.status : 503);
         }

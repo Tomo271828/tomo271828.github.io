@@ -82,6 +82,33 @@ export function setupRanking() {
     const closeButton = document.querySelector('#close-success');
     const rankingLink = document.querySelector('#show-ranking');
     let solver = null, sending = false, savingName = false, openingRanking = false, returnFocus = submit;
+    const answerMarks = new Map();
+    for (const input of form.querySelectorAll('.equation input')) {
+        const mark = document.createElement('span');
+        mark.className = 'answer-mark';
+        mark.hidden = true;
+        mark.setAttribute('role', 'img');
+        input.parentElement.append(mark);
+        answerMarks.set(input.name, mark);
+    }
+    function clearAnswerMarks() {
+        for (const mark of answerMarks.values()) mark.hidden = true;
+    }
+    function showAnswerMarks(checks, submitted) {
+        const current = Object.fromEntries(new FormData(form));
+        if (!isComplete(current) || !['A', 'B', 'C', 'D', 'E', 'total'].every(key => current[key] === submitted[key])
+            || !checks || ![...answerMarks.keys()].every(key => typeof checks[key] === 'boolean')) return;
+        for (const [key, mark] of answerMarks) {
+            mark.textContent = checks[key] ? '○' : '×';
+            mark.classList.toggle('is-correct', checks[key]);
+            mark.classList.toggle('is-incorrect', !checks[key]);
+            mark.setAttribute('aria-label', `${key}：${checks[key] ? '正解' : '不正解'}`);
+            mark.hidden = false;
+        }
+    }
+    document.addEventListener('input', event => {
+        if (event.target.matches?.('.letter-answer, .final-answer')) clearAnswerMarks();
+    });
 
     function applySolver(value) {
         solver = value;
@@ -128,6 +155,7 @@ export function setupRanking() {
     form.addEventListener('submit', async event => {
         event.preventDefault();
         if (sending) return;
+        clearAnswerMarks();
         const answers = Object.fromEntries(new FormData(form));
         if (!isComplete(answers)) {
             message.textContent = 'A〜Eと全体の回答をすべて数字で入力してください。';
@@ -142,6 +170,7 @@ export function setupRanking() {
             const token = participantToken();
             const turnstileToken = solver ? undefined : await challengeToken();
             const result = await api('solve', { token, answers, turnstileToken });
+            showAnswerMarks(result.checks, answers);
             if (!result.correct) { message.textContent = 'まだ正解ではありません。回答をもう一度確認してください。'; return; }
             applySolver(result.solver);
             message.textContent = '';

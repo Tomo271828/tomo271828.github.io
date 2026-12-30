@@ -70,6 +70,9 @@ h1 { font-size: clamp(21px, 2vw, 28px); font-weight: 700; margin: 0; letter-spac
 #answer-form { margin-top: auto; padding-top: 160px; text-align: center; }
 .answer-row { display: flex; justify-content: center; align-items: center; gap: 22px; }
 .equation { display: flex; align-items: center; gap: 10px; font-size: 25px; }
+.answer-mark { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: 26px; height: 26px; line-height: 26px; font-size: 26px; text-align: center; pointer-events: none; }
+.answer-mark.is-correct { color: #16833e; }
+.answer-mark.is-incorrect { color: #c62828; }
 .letter-answer { width: 52px; min-width: 0; padding: 10px 2px; text-align: center; font-size: 22px; }
 .letter-answer::placeholder { color: #555; opacity: 1; }
 .letter-answer.has-value { width: 52px; font-size: 22px; }

@@ -55,9 +55,21 @@ test('ranking API with real local D1 transactions', async t => {
         assert.deepEqual((await call('me', { token: token(1) })).data, { solver: null });
     });
 
+    await t.test('complete submissions return A–E checks; partial submissions return none and consume no rank', async () => {
+        const mixed = await solve(1, { answers: { ...answers, B: '0', D: '0' } });
+        assert.deepEqual(mixed.data, { correct: false, checks: { A: true, B: false, C: true, D: false, E: true } });
+        const wrongTotal = await solve(1, { answers: { ...answers, total: '0' } });
+        assert.deepEqual(wrongTotal.data, { correct: false, checks: { A: true, B: true, C: true, D: true, E: true } });
+        assert.deepEqual((await solve(1, { answers: { ...answers, total: '' } })).data, { correct: false });
+        assert.deepEqual((await solve(1, { answers: { ...answers, A: '1x' } })).data, { correct: false });
+        assert.equal((await db.prepare('SELECT COUNT(*) AS count FROM solvers').first()).count, 0);
+        assert.equal((await db.prepare('SELECT last_rank FROM ranking_counter WHERE id = 1').first()).last_rank, 0);
+    });
+
     await t.test('concurrent solves get unique contiguous ranks and retries are idempotent', async () => {
         const results = await Promise.all(Array.from({ length: 20 }, (_, i) => solve(i + 1)));
         assert.ok(results.every(result => result.status === 200 && result.data.correct));
+        assert.ok(results.every(result => Object.values(result.data.checks).every(value => value === true)));
         assert.deepEqual(results.map(result => result.data.solver.rank).sort((a, b) => a - b), Array.from({ length: 20 }, (_, i) => i + 1));
         const rank = results[0].data.solver.rank;
         const repeats = await Promise.all(Array.from({ length: 5 }, () => solve(1, { turnstileToken: undefined })));

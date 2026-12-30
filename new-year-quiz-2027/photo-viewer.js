@@ -1,21 +1,27 @@
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 8;
 
-export function boundedView(view, image, stage) {
-    const scale = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, view.scale));
+export function maximumZoom(source, fitted, pixelRatio = 1) {
+    if (!fitted.width || !fitted.height) return MIN_ZOOM;
+    const ratio = Math.max(1, pixelRatio);
+    return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, source.width / (fitted.width * ratio), source.height / (fitted.height * ratio)));
+}
+
+export function boundedView(view, image, stage, limit = MAX_ZOOM) {
+    const scale = Math.min(MAX_ZOOM, limit, Math.max(MIN_ZOOM, view.scale));
     const maxX = Math.max(0, (image.width * scale - stage.width) / 2);
     const maxY = Math.max(0, (image.height * scale - stage.height) / 2);
     return { scale, x: maxX ? Math.max(-maxX, Math.min(maxX, view.x)) : 0, y: maxY ? Math.max(-maxY, Math.min(maxY, view.y)) : 0 };
 }
 
-export function zoomAt(view, scale, point) {
-    scale = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, scale));
+export function zoomAt(view, scale, point, limit = MAX_ZOOM) {
+    scale = Math.min(MAX_ZOOM, limit, Math.max(MIN_ZOOM, scale));
     const ratio = scale / view.scale;
     return { scale, x: point.x - (point.x - view.x) * ratio, y: point.y - (point.y - view.y) * ratio };
 }
 
-export function pinchView(start, center, distance) {
-    const next = zoomAt(start.view, start.view.scale * distance / start.distance, start.center);
+export function pinchView(start, center, distance, limit = MAX_ZOOM) {
+    const next = zoomAt(start.view, start.view.scale * distance / Math.max(1, start.distance), start.center, limit);
     return { ...next, x: next.x + center.x - start.center.x, y: next.y + center.y - start.center.y };
 }
 
@@ -26,10 +32,13 @@ export function setupPhotoViewer() {
     const zoomIn = document.querySelector('#photo-zoom-in');
     const zoomOut = document.querySelector('#photo-zoom-out');
     const reset = document.querySelector('#photo-zoom-reset');
+    const previousPhoto = document.querySelector('#photo-previous');
+    const nextPhoto = document.querySelector('#photo-next');
     const pointers = new Map();
     let view = { scale: 1, x: 0, y: 0 }, base = { width: 0, height: 0 };
     let gesture = null, opener, oldOverflow, generation = 0, lastTap = null, tapStart = null;
     let usedMultiplePointers = false, lastTouchTime = -Infinity, sourceSize = { width: 1800, height: 1010 };
+    let photos = [], currentPhoto = 0, loading = false, zoomLimit = 1;
 
     function localPoint(point) {
         const rect = stage.getBoundingClientRect();
@@ -38,10 +47,16 @@ export function setupPhotoViewer() {
 
     function render() {
         const size = { width: stage.clientWidth, height: stage.clientHeight };
-        view = boundedView(view, base, size);
-        image.style.transform = `translate(-50%, -50%) translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
+        view = boundedView(view, base, size, zoomLimit);
+        const ratio = Math.max(1, globalThis.devicePixelRatio || 1);
+        const round = value => Math.round(value * ratio) / ratio;
+        const width = round(base.width * view.scale), height = round(base.height * view.scale);
+        // Resize the image itself so the browser samples the full-resolution source at each zoom.
+        image.style.width = `${width}px`;
+        image.style.height = `${height}px`;
+        image.style.transform = `translate(${round((size.width - width) / 2 + view.x)}px, ${round((size.height - height) / 2 + view.y)}px)`;
         reset.textContent = `${Math.round(view.scale * 100)}%`;
-        zoomIn.disabled = view.scale >= MAX_ZOOM;
+        zoomIn.disabled = loading || view.scale >= zoomLimit - .000001;
         zoomOut.disabled = view.scale <= MIN_ZOOM;
         stage.classList.toggle('is-zoomed', view.scale > MIN_ZOOM);
     }
@@ -50,8 +65,7 @@ export function setupPhotoViewer() {
         if (!dialog.open) return;
         const fit = Math.min(stage.clientWidth / sourceSize.width, stage.clientHeight / sourceSize.height, 1);
         base = { width: sourceSize.width * fit, height: sourceSize.height * fit };
-        image.style.width = `${base.width}px`;
-        image.style.height = `${base.height}px`;
+        zoomLimit = loading ? MIN_ZOOM : maximumZoom(sourceSize, base, globalThis.devicePixelRatio || 1);
         render();
         startGesture();
     }
@@ -63,7 +77,7 @@ export function setupPhotoViewer() {
     }
 
     function zoom(scale, point = { x: 0, y: 0 }) {
-        view = zoomAt(view, scale, point);
+        view = zoomAt(view, scale, point, zoomLimit);
         render();
         startGesture();
     }
@@ -86,6 +100,7 @@ export function setupPhotoViewer() {
     }
 
     stage.addEventListener('pointerdown', event => {
+        if (event.target?.closest?.('button')) return;
         if (event.pointerType === 'mouse' && event.button !== 0) return;
         if (event.pointerType !== 'mouse') lastTouchTime = performance.now();
         pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -103,7 +118,7 @@ export function setupPhotoViewer() {
         pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
         const next = centerAndDistance();
         if (!gesture || !next) return;
-        if (pointers.size >= 2 && gesture.distance > 0) view = pinchView(gesture, next.center, next.distance);
+        if (pointers.size >= 2) view = pinchView(gesture, next.center, next.distance, zoomLimit);
         else view = { ...gesture.view, x: gesture.view.x + next.center.x - gesture.center.x, y: gesture.view.y + next.center.y - gesture.center.y };
         render();
     });
@@ -124,6 +139,7 @@ export function setupPhotoViewer() {
     }
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) stage.addEventListener(type, releasePointer);
     stage.addEventListener('dblclick', event => {
+        if (event.target?.closest?.('button')) return;
         event.preventDefault();
         if (performance.now() - lastTouchTime < 500) return;
         toggleZoom(localPoint({ x: event.clientX, y: event.clientY }));
@@ -136,7 +152,14 @@ export function setupPhotoViewer() {
     zoomIn.addEventListener('click', () => zoom(view.scale * 1.5));
     zoomOut.addEventListener('click', () => zoom(view.scale / 1.5));
     reset.addEventListener('click', resetView);
+    previousPhoto.addEventListener('click', () => showPhoto(currentPhoto - 1));
+    nextPhoto.addEventListener('click', () => showPhoto(currentPhoto + 1));
     document.querySelector('#photo-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    });
     dialog.addEventListener('keydown', event => {
         if (event.ctrlKey || event.metaKey || event.altKey) return;
         if (['+', '=', '-', '0', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
@@ -144,6 +167,7 @@ export function setupPhotoViewer() {
             if (event.key === '+' || event.key === '=') zoom(view.scale * 1.5);
             else if (event.key === '-') zoom(view.scale / 1.5);
             else if (event.key === '0') resetView();
+            else if (view.scale === 1 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) showPhoto(currentPhoto + (event.key === 'ArrowRight' ? 1 : -1));
             else {
                 view.x += event.key === 'ArrowLeft' ? 60 : event.key === 'ArrowRight' ? -60 : 0;
                 view.y += event.key === 'ArrowUp' ? 60 : event.key === 'ArrowDown' ? -60 : 0;
@@ -159,30 +183,53 @@ export function setupPhotoViewer() {
         stage.classList.remove('is-dragging');
         document.body.style.overflow = oldOverflow;
         image.removeAttribute('src');
+        stage.removeAttribute('aria-busy');
         if (opener?.isConnected) opener.focus({ preventScroll: true });
     });
 
-    return function openPhoto(source, button) {
+    function showPhoto(index) {
         generation++;
         const requestGeneration = generation;
-        opener = button.closest('[aria-hidden="true"]') ? document.querySelector('.carousel-window') : button;
-        oldOverflow = document.body.style.overflow;
-        sourceSize = { width: source.naturalWidth || source.width, height: source.naturalHeight || source.height };
-        image.alt = source.alt;
-        image.src = source.currentSrc || source.src;
+        currentPhoto = (index + photos.length) % photos.length;
+        const photo = photos[currentPhoto];
+        pointers.clear();
+        gesture = tapStart = lastTap = null;
+        stage.classList.remove('is-dragging');
+        sourceSize = { width: photo.width, height: photo.height };
+        image.alt = photo.alt;
+        image.src = photo.src;
         view = { scale: 1, x: 0, y: 0 };
-        dialog.showModal();
-        document.body.style.overflow = 'hidden';
+        loading = true;
+        stage.setAttribute('aria-busy', 'true');
+        previousPhoto.disabled = nextPhoto.disabled = photos.length < 2;
         fitImage();
-        stage.focus({ preventScroll: true });
         // Load the full-resolution asset only while viewing this photograph.
         const full = new Image();
-        full.onload = () => {
+        full.onload = async () => {
+            try { if (full.decode) await full.decode(); } catch { /* Use the loaded resource if explicit decoding is unavailable. */ }
             if (!dialog.open || generation !== requestGeneration) return;
             sourceSize = { width: full.naturalWidth, height: full.naturalHeight };
             image.src = full.src;
+            loading = false;
+            stage.removeAttribute('aria-busy');
             fitImage();
         };
-        full.src = source.dataset.fullSrc;
+        full.onerror = () => {
+            if (!dialog.open || generation !== requestGeneration) return;
+            loading = false;
+            stage.removeAttribute('aria-busy');
+            fitImage();
+        };
+        full.src = photo.fullSrc;
+    }
+
+    return function openPhoto(source, button, gallery, index = 0) {
+        opener = button.closest('[aria-hidden="true"]') ? document.querySelector('.carousel-window') : button;
+        oldOverflow = document.body.style.overflow;
+        photos = gallery || [{ src: source.currentSrc || source.src, fullSrc: source.dataset.fullSrc, alt: source.alt, width: source.naturalWidth || source.width, height: source.naturalHeight || source.height }];
+        dialog.showModal();
+        document.body.style.overflow = 'hidden';
+        showPhoto(index);
+        stage.focus({ preventScroll: true });
     };
 }

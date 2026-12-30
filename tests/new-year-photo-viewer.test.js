@@ -1,10 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { boundedView, zoomAt, pinchView, setupPhotoViewer } from '../new-year-quiz-2027/photo-viewer.js';
+import { boundedView, zoomAt, pinchView, maximumZoom, setupPhotoViewer } from '../new-year-quiz-2027/photo-viewer.js';
 
 test('zoom keeps the point under the pointer fixed', () => {
-    const original = { scale: 1.5, x: -40, y: 20 };
-    const point = { x: 100, y: -50 };
+    const original = { scale: 1.5, x: -40, y: 20 }, point = { x: 100, y: -50 };
     const result = zoomAt(original, 3, point);
     assert.equal((point.x - original.x) / original.scale, (point.x - result.x) / result.scale);
     assert.equal((point.y - original.y) / original.scale, (point.y - result.y) / result.scale);
@@ -24,11 +23,18 @@ test('pinch doubles the scale and follows movement of the two-finger midpoint', 
 test('zoom is restricted to 100–800 percent and excessive pinch stays finite', () => {
     assert.equal(zoomAt({ scale: 1, x: 0, y: 0 }, .1, { x: 0, y: 0 }).scale, 1);
     assert.equal(zoomAt({ scale: 2, x: 0, y: 0 }, 100, { x: 0, y: 0 }).scale, 8);
-    const result = pinchView({ view: { scale: 2, x: 0, y: 0 }, center: { x: 0, y: 0 }, distance: 1 }, { x: 10, y: 20 }, 10000);
-    assert.deepEqual(result, { scale: 8, x: 10, y: 20 });
+    assert.deepEqual(pinchView({ view: { scale: 2, x: 0, y: 0 }, center: { x: 0, y: 0 }, distance: 1 }, { x: 10, y: 20 }, 10000), { scale: 8, x: 10, y: 20 });
 });
 
-test('touch handlers pinch, continue with one finger, double-tap once and restore focus on close', t => {
+test('maximum zoom accounts for the source resolution and screen pixel density', () => {
+    const source = { width: 6000, height: 3368 }, fitted = { width: 400, height: 3368 / 15 };
+    assert.equal(maximumZoom(source, fitted, 1), 8);
+    assert.equal(maximumZoom(source, fitted, 3), 5);
+    assert.equal(maximumZoom({ width: 1800, height: 1010 }, fitted, 3), 1010 / (fitted.height * 3));
+    assert.equal(maximumZoom(source, { width: 0, height: 0 }, 3), 1);
+});
+
+function viewerHarness(t, pixelRatio = 1) {
     class Element {
         constructor() {
             this.listeners = new Map(); this.style = {}; this.open = false; this.clientWidth = 400; this.clientHeight = 700; this.isConnected = true;
@@ -37,43 +43,85 @@ test('touch handlers pinch, continue with one finger, double-tap once and restor
         }
         addEventListener(type, listener) { this.listeners.set(type, [...(this.listeners.get(type) || []), listener]); }
         emit(type, event = {}) { for (const listener of this.listeners.get(type) || []) listener({ type, preventDefault() {}, ...event }); }
-        getBoundingClientRect() { return { left: 0, top: 0, width: 400, height: 700 }; }
+        getBoundingClientRect() { return { left: 0, top: 0, right: 400, bottom: 700, width: 400, height: 700 }; }
         setPointerCapture() {}
         focus() { this.focused = true; }
         closest() { return null; }
         showModal() { this.open = true; }
         close() { this.open = false; this.emit('close'); }
+        setAttribute(name, value) { this[name] = value; }
         removeAttribute(name) { delete this[name]; }
     }
-    const ids = ['#photo-viewer', '#photo-stage', '#viewer-image', '#photo-zoom-in', '#photo-zoom-out', '#photo-zoom-reset', '#photo-close'];
-    const elements = new Map(ids.map(id => [id, new Element()]));
-    const previous = { document: globalThis.document, Image: globalThis.Image, ResizeObserver: globalThis.ResizeObserver };
-    t.after(() => { for (const [key, value] of Object.entries(previous)) { if (value === undefined) delete globalThis[key]; else globalThis[key] = value; } });
+    const ids = ['#photo-viewer', '#photo-stage', '#viewer-image', '#photo-zoom-in', '#photo-zoom-out', '#photo-zoom-reset', '#photo-close', '#photo-previous', '#photo-next'];
+    const elements = new Map(ids.map(id => [id, new Element()])), pending = [];
+    const previous = Object.fromEntries(['document', 'Image', 'ResizeObserver', 'devicePixelRatio'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+    t.after(() => { for (const [key, descriptor] of Object.entries(previous)) { if (!descriptor) delete globalThis[key]; else Object.defineProperty(globalThis, key, descriptor); } });
     globalThis.document = { querySelector: id => elements.get(id), body: { style: { overflow: '' } } };
-    globalThis.Image = class {};
+    globalThis.Image = class { constructor() { this.naturalWidth = 6000; this.naturalHeight = 3368; pending.push(this); } async decode() {} };
     globalThis.ResizeObserver = class { observe() {} };
-    const source = { naturalWidth: 6000, naturalHeight: 3368, alt: 'test', src: './thumb.jpg', dataset: { fullSrc: './full.webp' } };
+    Object.defineProperty(globalThis, 'devicePixelRatio', { value: pixelRatio, configurable: true });
     const opener = new Element();
-    setupPhotoViewer()(source, opener);
-    const stage = elements.get('#photo-stage'), image = elements.get('#viewer-image'), reset = elements.get('#photo-zoom-reset');
+    const source = { naturalWidth: 1800, naturalHeight: 1010, alt: 'test', src: './thumb.jpg', dataset: { fullSrc: './full.webp' } };
+    return { elements, pending, opener, source, open: setupPhotoViewer(), get: id => elements.get(`#${id}`) };
+}
+
+test('touch handlers pinch, pan, double-tap once and restore focus on close', async t => {
+    const { get, pending, open, source, opener } = viewerHarness(t);
+    open(source, opener);
+    await pending[0].onload();
+    const stage = get('photo-stage'), image = get('viewer-image'), reset = get('photo-zoom-reset');
     const touch = (type, id, x, y = 350) => stage.emit(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y });
-    touch('pointerdown', 1, 100);
-    touch('pointerdown', 2, 300);
-    touch('pointermove', 2, 400);
+    touch('pointerdown', 1, 100); touch('pointerdown', 2, 300); touch('pointermove', 2, 400);
     assert.equal(reset.textContent, '150%');
     touch('pointermove', 1, 0);
     assert.equal(reset.textContent, '200%');
-    touch('pointerup', 2, 400);
-    touch('pointermove', 1, 50);
-    assert.match(image.style.transform, /translate\(50px, 0px\) scale\(2\)/);
-    touch('pointerup', 1, 50);
-    reset.emit('click');
+    touch('pointerup', 2, 400); touch('pointermove', 1, 50);
+    assert.equal(image.style.width, '800px');
+    assert.match(image.style.transform, /^translate\(-150px,/);
+    assert.doesNotMatch(image.style.transform, /scale/);
+    touch('pointerup', 1, 50); reset.emit('click');
     for (let i = 0; i < 2; i++) { touch('pointerdown', 3, 200); touch('pointerup', 3, 200); }
     assert.equal(reset.textContent, '250%');
     stage.emit('dblclick', { clientX: 200, clientY: 350 });
     assert.equal(reset.textContent, '250%', 'compatibility dblclick must not undo a touch double-tap');
-    elements.get('#photo-close').emit('click');
-    assert.equal(elements.get('#photo-viewer').open, false);
+    get('photo-close').emit('click');
+    assert.equal(get('photo-viewer').open, false);
     assert.equal(document.body.style.overflow, '');
     assert.equal(opener.focused, true);
+});
+
+test('popup arrows wrap, reset zoom and ignore stale full-resolution loads', async t => {
+    const { get, pending, open, source, opener } = viewerHarness(t);
+    const gallery = [0, 1, 2].map(i => ({ src: `thumb${i}.jpg`, fullSrc: `full${i}.webp`, alt: `photo${i}`, width: 1800, height: 1010 }));
+    open(source, opener, gallery, 0);
+    get('photo-previous').emit('click');
+    assert.equal(get('viewer-image').alt, 'photo2');
+    await pending[1].onload();
+    await pending[0].onload();
+    assert.equal(get('viewer-image').src, 'full2.webp');
+    get('photo-zoom-in').emit('click');
+    assert.equal(get('photo-zoom-reset').textContent, '150%');
+    get('photo-next').emit('click');
+    assert.equal(get('viewer-image').alt, 'photo0');
+    assert.equal(get('photo-zoom-reset').textContent, '100%');
+    get('photo-viewer').emit('keydown', { key: 'ArrowRight' });
+    assert.equal(get('viewer-image').alt, 'photo1');
+    get('photo-close').emit('click');
+    await pending[3].onload();
+    assert.equal(get('viewer-image').src, undefined);
+});
+
+test('high-density display waits for full image and renders at physical pixel budget', async t => {
+    const { get, pending, open, source, opener } = viewerHarness(t, 3);
+    open(source, opener);
+    get('photo-zoom-in').emit('click');
+    assert.equal(get('photo-zoom-reset').textContent, '100%');
+    assert.equal(get('photo-zoom-in').disabled, true);
+    await pending[0].onload();
+    for (let i = 0; i < 12; i++) get('photo-zoom-in').emit('click');
+    assert.equal(get('viewer-image').src, './full.webp');
+    assert.equal(get('photo-zoom-reset').textContent, '500%');
+    assert.equal(Number.parseFloat(get('viewer-image').style.width) * 3, 6000);
+    assert.equal(get('photo-zoom-in').disabled, true);
+    assert.doesNotMatch(get('viewer-image').style.transform, /scale/);
 });

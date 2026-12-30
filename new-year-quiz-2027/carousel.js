@@ -1,6 +1,12 @@
 export function setupCarousel(openPhoto) {
     const names = ['全体.JPG', 'IMG_9840.JPG', 'IMG_9841.JPG', 'IMG_9842.JPG', 'IMG_9843.JPG', 'IMG_9845.JPG', 'IMG_9846.JPG', 'IMG_9847.JPG', 'IMG_9848.JPG', 'IMG_9851.JPG', 'IMG_9862.JPG'];
     const count = names.length;
+    const photos = names.map((name, index) => ({
+        src: `./images/photo-${String(index).padStart(2, '0')}.jpg`,
+        fullSrc: `./images/full/photo-${String(index).padStart(2, '0')}.webp`,
+        alt: index === 0 ? '年賀状2027・全体の写真' : `年賀状2027・写真 ${index}（${name}）`,
+        width: 1800, height: 1010,
+    }));
     const viewport = document.querySelector('.carousel-window');
     const track = document.querySelector('.carousel-track');
     const dots = document.querySelector('.carousel-dots');
@@ -25,7 +31,7 @@ export function setupCarousel(openPhoto) {
         button.setAttribute('aria-haspopup', 'dialog');
         button.append(img);
         button.addEventListener('click', event => {
-            if (!moving && (event.detail === 0 || performance.now() >= suppressClickUntil)) openPhoto(img, button);
+            if (!moving && (event.detail === 0 || performance.now() >= suppressClickUntil)) openPhoto(img, button, photos, index);
         });
         slide.append(button);
         track.append(slide);

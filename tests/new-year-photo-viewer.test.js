@@ -9,8 +9,14 @@ test('zoom keeps the point under the pointer fixed', () => {
     assert.equal((point.y - original.y) / original.scale, (point.y - result.y) / result.scale);
 });
 
-test('panning is bounded by the scaled image and leaves fitting axes centered', () => {
-    assert.deepEqual(boundedView({ scale: 2, x: 999, y: -999 }, { width: 400, height: 225 }, { width: 400, height: 700 }), { scale: 2, x: 200, y: 0 });
+test('zoomed image edges can reach the stage center while fit view stays centered', () => {
+    const image = { width: 400, height: 225 }, stage = { width: 400, height: 700 };
+    const positive = boundedView({ scale: 2, x: 999, y: 999 }, image, stage);
+    const negative = boundedView({ scale: 2, x: -999, y: -999 }, image, stage);
+    assert.deepEqual(positive, { scale: 2, x: 400, y: 225 });
+    assert.deepEqual(negative, { scale: 2, x: -400, y: -225 });
+    assert.equal((stage.width - image.width * 2) / 2 + positive.x, stage.width / 2);
+    assert.equal((stage.height - image.height * 2) / 2 + negative.y + image.height * 2, stage.height / 2);
     assert.deepEqual(boundedView({ scale: 1, x: 90, y: 30 }, { width: 400, height: 225 }, { width: 400, height: 700 }), { scale: 1, x: 0, y: 0 });
 });
 

@@ -1,7 +1,7 @@
 import { normalizeAnswer } from './quiz.js?v=interface-2';
 import { setupRanking } from './ranking.js?v=ranking-link-1';
 import { setupCarousel } from './carousel.js?v=touch-pinch-4';
-import { setupPhotoViewer } from './photo-viewer.js?v=touch-pinch-4';
+import { setupPhotoViewer } from './photo-viewer.js?v=viewer-layout-6';
 
 setupCarousel(setupPhotoViewer());
 

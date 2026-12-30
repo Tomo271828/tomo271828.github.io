@@ -9,8 +9,9 @@ export function maximumZoom(source, fitted, pixelRatio = 1) {
 
 export function boundedView(view, image, stage, limit = MAX_ZOOM) {
     const scale = Math.min(MAX_ZOOM, limit, Math.max(MIN_ZOOM, view.scale));
-    const maxX = Math.max(0, (image.width * scale - stage.width) / 2);
-    const maxY = Math.max(0, (image.height * scale - stage.height) / 2);
+    // While zoomed, let each image edge reach the viewing area's center.
+    const maxX = scale > MIN_ZOOM ? image.width * scale / 2 : 0;
+    const maxY = scale > MIN_ZOOM ? image.height * scale / 2 : 0;
     return { scale, x: maxX ? Math.max(-maxX, Math.min(maxX, view.x)) : 0, y: maxY ? Math.max(-maxY, Math.min(maxY, view.y)) : 0 };
 }
 

@@ -56,8 +56,8 @@ h1 { font-size: clamp(21px, 2vw, 28px); font-weight: 700; margin: 0; letter-spac
 .previous { left: 16px; }
 .next { right: 16px; }
 .carousel-dots { display: flex; justify-content: center; gap: 8px; padding: 17px 16px 10px; }
-.carousel-dots button { padding: 0; width: 14px; height: 14px; border: 0; background: #999; border-radius: 50%; position: relative; }
-.carousel-dots button::before { content: ""; position: absolute; inset: -5px -3px; }
+.carousel-dots button { padding: 0; width: 12px; height: 12px; border: 0; background: #999; border-radius: 50%; position: relative; }
+.carousel-dots button::before { content: ""; position: absolute; inset: -6px -4px; }
 .carousel-dots button[aria-current="true"] { background: #000; }
 .greeting { max-width: 1000px; margin: 24px auto 0; padding: 0 24px; text-align: center; font-size: 16px; line-height: 1.8; }
 .greeting p { margin: 0 0 28px; }
@@ -163,7 +163,7 @@ button:disabled { cursor: wait; opacity: .65; }
     .carousel-arrow { width: 28px; height: 40px; }
     .previous { left: 4px; } .next { right: 4px; }
     .carousel-dots { gap: 10px; }
-    .carousel-dots button { width: 12px; height: 12px; }
+    .carousel-dots button { width: 10px; height: 10px; }
     .greeting { padding: 0 22px; font-size: 14px; line-height: 1.9; }
     .desktop-break { display: none; }
     .mobile-break { display: inline; }

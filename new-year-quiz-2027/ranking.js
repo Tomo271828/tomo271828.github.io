@@ -120,6 +120,7 @@ export function setupRanking() {
         if (!solver) return;
         document.querySelector('#your-rank').textContent = `あなたは ${solver.rank} 番目に正解しました`;
         nameButton.hidden = solver.named || solver.moderated;
+        closeButton.textContent = solver.named ? '閉じる' : '名を刻まないで閉じる';
         successActions.hidden = false;
         nameForm.hidden = true;
         nameMessage.textContent = '';

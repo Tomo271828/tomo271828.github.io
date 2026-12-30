@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>年賀状2027</title>
-    <link rel="stylesheet" href="./style.css?v=viewer-controls-7">
-    <script src="./app.js?v=viewer-controls-7" type="module"></script>
+    <link rel="stylesheet" href="./style.css?v=page-controls-8">
+    <script src="./app.js?v=page-controls-8" type="module"></script>
 </head>
 <body>
     <header><h1>HAPPY NEW YEAR 2027 !</h1></header>
@@ -20,12 +20,12 @@
             <p class="visually-hidden" id="photo-status" aria-live="polite"></p>
         </section>
         <section class="greeting" aria-label="新年のご挨拶">
-            <p>あけましておめでとうございます。今年もよろしくお願いいたします。</p>
+            <p>あけましておめでとうございます。<br class="mobile-break">今年もよろしくお願いいたします。</p>
             <p>さて、昨今は ChatGPT をはじめとする様々な生成 AI の台頭により、<br class="desktop-break">
-                以前のような美しくもシンプルな数学の問題では簡単に解けてしまうでしょう。<br class="desktop-break">
+                以前のような美しくもシンプルな数学の問題では簡単に解けてしまうでしょう。<br>
                 これでは皆様に楽しんでいただけない——我々は頭を悩ませました。</p>
             <p>しかし、皆様の知的好奇心を満たすためにも我々もここでじっとしてはいられません。<br class="desktop-break">
-                今年は少し趣向を変えてみることにしました。<br class="desktop-break">
+                今年は少し趣向を変えてみることにしました。<br>
                 それでは、ごゆっくりお楽しみくださいませ。</p>
         </section>
         <section class="quiz" aria-label="年賀状クイズ">
@@ -79,7 +79,6 @@
             <button id="photo-zoom-reset" class="photo-zoom-status" type="button" aria-label="拡大率をリセット">100%</button>
             <button id="photo-zoom-in" type="button" aria-label="拡大">＋</button>
         </div>
-        <button class="back-to-top" type="button" aria-label="ページ最上部へ" title="ページ最上部へ">↑</button>
     </dialog>
     <dialog id="success-dialog" aria-labelledby="success-title">
         <div class="success-panel">
@@ -102,8 +101,7 @@
                 <button class="box-button" type="button" id="close-success">名を刻まないで閉じる</button>
             </div>
         </div>
-        <button class="back-to-top" type="button" aria-label="ページ最上部へ" title="ページ最上部へ">↑</button>
     </dialog>
-    <button class="back-to-top" type="button" aria-label="ページ最上部へ" title="ページ最上部へ">↑</button>
+    <button class="back-to-top" type="button" aria-label="ページ最上部へ" title="ページ最上部へ">^</button>
 </body>
 </html>

@@ -1,7 +1,7 @@
 import { normalizeAnswer } from './quiz.js?v=interface-2';
-import { setupRanking } from './ranking.js?v=viewer-controls-7';
+import { setupRanking } from './ranking.js?v=page-controls-8';
 import { setupCarousel } from './carousel.js?v=touch-pinch-4';
-import { setupPhotoViewer } from './photo-viewer.js?v=viewer-controls-7';
+import { setupPhotoViewer } from './photo-viewer.js?v=page-controls-8';
 
 setupCarousel(setupPhotoViewer());
 
@@ -20,9 +20,11 @@ document.addEventListener('input', event => {
 });
 setupRanking();
 
-for (const button of document.querySelectorAll('.back-to-top')) {
-    button.addEventListener('click', () => {
-        for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
-        window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-    });
-}
+const backToTop = document.querySelector('.back-to-top');
+const updateBackToTop = () => backToTop.classList.toggle('is-visible', window.scrollY > 180);
+window.addEventListener('scroll', updateBackToTop, { passive: true });
+window.addEventListener('pageshow', updateBackToTop);
+updateBackToTop();
+backToTop.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+});

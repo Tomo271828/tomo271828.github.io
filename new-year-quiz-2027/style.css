@@ -61,6 +61,7 @@ h1 { font-size: clamp(21px, 2vw, 28px); font-weight: 700; margin: 0; letter-spac
 .carousel-dots button[aria-current="true"] { background: #000; }
 .greeting { max-width: 1000px; margin: 0 auto; padding: 0 24px; text-align: center; font-size: 16px; line-height: 1.8; }
 .greeting p { margin: 0 0 28px; }
+.mobile-break { display: none; }
 .quiz { max-width: 1320px; min-height: 100vh; margin: 0 auto; padding: 0 36px 42px; display: flex; flex-direction: column; }
 .questions h2 { font-size: 20px; line-height: 1.8; font-weight: 400; margin: 0; }
 .question-image { display: block; width: 100%; max-width: 960px; height: auto; margin: 12px auto 0; border: 1px solid #000; }
@@ -96,7 +97,7 @@ dialog::backdrop { background: #e6e6e6; }
 .photo-toolbar button, .photo-zoom-controls button { min-width: 44px; height: 44px; padding: 6px 10px; border: 1px solid #777; background: #f5f5f5; color: #111; font-size: 20px; }
 .photo-toolbar button:disabled, .photo-zoom-controls button:disabled { cursor: default; opacity: .4; }
 .photo-toolbar button:focus-visible, .photo-zoom-controls button:focus-visible { outline: 2px solid #111; outline-offset: -3px; }
-.photo-zoom-controls { position: absolute; left: 64px; bottom: 12px; z-index: 3; display: flex; gap: 8px; }
+.photo-zoom-controls { position: absolute; left: 12px; bottom: 12px; z-index: 3; display: flex; gap: 8px; }
 .photo-zoom-controls .photo-zoom-status { font-size: 16px; }
 .photo-stage:focus-visible { outline: none; }
 .photo-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; user-select: none; cursor: grab; }
@@ -109,9 +110,10 @@ dialog::backdrop { background: #e6e6e6; }
 .photo-next { right: 12px; }
 #success-dialog { position: fixed; inset: 0; margin: auto; width: min(680px, calc(100vw - 48px)); max-height: calc(100dvh - 64px); overflow: auto; overscroll-behavior: contain; border: 1px solid #888; background: #ddd; }
 #success-dialog::backdrop { background: #4448; }
-.back-to-top { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 10; width: 44px; height: 44px; padding: 4px; border: 1px solid #555; background: #eeef; color: #333; font-size: 24px; line-height: 1; }
+.back-to-top { position: fixed; right: max(16px, calc((100vw - 1120px) / 2), env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 10; width: 44px; height: 44px; padding: 4px; border: 1px solid #555; background: #eeef; color: #333; font-size: 24px; line-height: 1; opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(calc(100% + 24px)); transition: transform .25s ease, opacity .25s ease, visibility .25s; }
+.back-to-top.is-visible { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
 .back-to-top:hover { background: #fff; }
-body:has(dialog[open]) > .back-to-top { visibility: hidden; }
+body:has(dialog[open]) > .back-to-top { opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(calc(100% + 24px)); }
 .success-panel { padding: 24px 36px 38px; text-align: center; }
 .success-panel h2 { font-size: 27px; font-weight: 400; margin: 0; }
 .thanks { font-size: 23px; line-height: 1.8; margin: 54px 0; }
@@ -144,6 +146,8 @@ button:disabled { cursor: wait; opacity: .65; }
     .carousel-dots button { width: 12px; height: 12px; }
     .greeting { padding: 0 22px; font-size: 14px; line-height: 1.9; }
     .desktop-break { display: none; }
+    .mobile-break { display: inline; }
+    .back-to-top { right: max(12px, env(safe-area-inset-right)); }
     .quiz { padding: 0 20px 32px; min-height: 85svh; }
     .questions h2 { font-size: 18px; }
     .question-answer-row { font-size: 16px; }
@@ -160,4 +164,4 @@ button:disabled { cursor: wait; opacity: .65; }
     .success-actions { flex-direction: column; margin-top: 28px; gap: 14px; }
     .success-actions .box-button { font-size: 18px; }
 }
-@media (prefers-reduced-motion: reduce) { .carousel-track { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .carousel-track, .back-to-top { transition: none; } }

@@ -82,6 +82,9 @@ export function setupRanking() {
     const closeButton = document.querySelector('#close-success');
     const successActions = document.querySelector('.success-actions');
     const rankingLink = document.querySelector('#show-ranking');
+    const rankingDialog = document.querySelector('#ranking-dialog');
+    const rankingOnlyList = document.querySelector('#ranking-only-list');
+    const rankingOnlyStatus = document.querySelector('#ranking-only-status');
     let solver = null, sending = false, savingName = false, openingRanking = false, returnFocus = submit;
     const answerMarks = new Map();
     for (const input of form.querySelectorAll('.equation input')) {
@@ -122,8 +125,7 @@ export function setupRanking() {
         nameMessage.textContent = '';
     }
 
-    function drawRanking(entries) {
-        const list = document.querySelector('#ranking-list');
+    function drawRanking(entries, list = document.querySelector('#ranking-list')) {
         list.replaceChildren();
         for (const entry of rankingRows(entries, solver)) {
             const item = document.createElement('li');
@@ -133,12 +135,11 @@ export function setupRanking() {
         }
     }
 
-    async function refreshRanking() {
-        const status = document.querySelector('#ranking-status');
+    async function refreshRanking(list = document.querySelector('#ranking-list'), status = document.querySelector('#ranking-status')) {
         status.textContent = '';
         try {
             const result = await api('ranking');
-            drawRanking(result.entries);
+            drawRanking(result.entries, list);
         } catch (error) { status.textContent = error.message; }
     }
 
@@ -151,6 +152,14 @@ export function setupRanking() {
         document.body.style.overflow = 'hidden';
         document.querySelector('#success-title').focus();
         void refreshRanking();
+    }
+
+    function openRanking() {
+        drawRanking([], rankingOnlyList);
+        rankingDialog.showModal();
+        document.body.style.overflow = 'hidden';
+        document.querySelector('#ranking-title').focus();
+        void refreshRanking(rankingOnlyList, rankingOnlyStatus);
     }
 
     form.addEventListener('submit', async event => {
@@ -212,6 +221,16 @@ export function setupRanking() {
     });
     closeButton.addEventListener('click', () => { if (!savingName) success.close(); });
     success.addEventListener('close', () => { document.body.style.overflow = ''; returnFocus.focus(); });
+    document.querySelector('#close-ranking').addEventListener('click', () => rankingDialog.close());
+    rankingDialog.addEventListener('click', event => {
+        if (event.target !== rankingDialog) return;
+        const rect = rankingDialog.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) rankingDialog.close();
+    });
+    rankingDialog.addEventListener('close', () => {
+        document.body.style.overflow = '';
+        rankingLink.focus({ preventScroll: true });
+    });
     rankingLink.addEventListener('click', async event => {
         event.preventDefault();
         if (openingRanking || sending || savingName) return;
@@ -223,7 +242,7 @@ export function setupRanking() {
         try {
             const result = await api('me', { token });
             applySolver(result.solver);
-            if (solver) openResult(rankingLink);
+            if (solver) openRanking();
         } catch (error) { message.textContent = error.message; }
         finally { openingRanking = false; rankingLink.removeAttribute('aria-busy'); }
     });

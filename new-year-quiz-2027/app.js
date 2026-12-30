@@ -1,19 +1,16 @@
 import { normalizeAnswer } from './quiz.js?v=interface-2';
-import { setupRanking } from './ranking.js?v=name-flow-14';
+import { setupRanking } from './ranking.js?v=popup-modes-15';
 import { setupCarousel } from './carousel.js?v=touch-pinch-4';
-import { setupPhotoViewer } from './photo-viewer.js?v=page-controls-8';
+import { setupPhotoViewer } from './photo-viewer.js?v=popup-modes-15';
 
 const openPhoto = setupPhotoViewer();
 setupCarousel(openPhoto);
 
-const questionButtons = [...document.querySelectorAll('.question-photo')];
-const questionPhotos = questionButtons.map(button => {
+for (const button of document.querySelectorAll('.question-photo')) {
     const image = button.querySelector('img');
-    return { src: image.src, fullSrc: image.src, alt: image.alt, width: Number(image.getAttribute('width')), height: Number(image.getAttribute('height')) };
-});
-questionButtons.forEach((button, index) => {
-    button.addEventListener('click', () => openPhoto(button.querySelector('img'), button, questionPhotos, index));
-});
+    const photo = { src: image.src, fullSrc: image.src, alt: image.alt, width: Number(image.getAttribute('width')), height: Number(image.getAttribute('height')) };
+    button.addEventListener('click', () => openPhoto(image, button, [photo]));
+}
 
 const message = document.querySelector('#answer-message');
 document.addEventListener('input', event => {

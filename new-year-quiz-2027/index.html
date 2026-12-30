@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>年賀状2027</title>
-    <link rel="stylesheet" href="./style.css?v=name-flow-14">
-    <script src="./app.js?v=name-flow-14" type="module"></script>
+    <link rel="stylesheet" href="./style.css?v=popup-modes-15">
+    <script src="./app.js?v=popup-modes-15" type="module"></script>
 </head>
 <body>
     <header><h1>HAPPY NEW YEAR 2027 !</h1></header>
@@ -68,7 +68,7 @@
                     <span class="answer-field final-answer-field"><input class="box-button final-answer" name="total" placeholder="回答を入力" aria-label="全体の回答" inputmode="numeric" autocomplete="off" maxlength="8"><span class="input-caret" aria-hidden="true"></span></span>
                 </div>
                 <button type="submit" class="box-button submit-answer">回答を送信！</button>
-                <a id="show-ranking" class="ranking-link" href="#ranking-list" aria-haspopup="dialog" aria-controls="success-dialog" hidden>ランキングを見る</a>
+                <a id="show-ranking" class="ranking-link" href="#ranking-only-list" aria-haspopup="dialog" aria-controls="ranking-dialog" hidden>ランキングを見る</a>
                 <div id="turnstile" aria-label="投稿確認"></div>
                 <p id="answer-message" role="status" aria-live="polite"></p>
             </form>
@@ -109,6 +109,14 @@
                 <button class="box-button" type="button" id="open-name-form">名を刻む<small>※お名前は公開されます</small></button>
                 <button class="box-button" type="button" id="close-success">名を刻まないで閉じる</button>
             </div>
+        </div>
+    </dialog>
+    <dialog id="ranking-dialog" aria-labelledby="ranking-title">
+        <div class="ranking-only-panel">
+            <h2 id="ranking-title" tabindex="-1">ランキング</h2>
+            <ol id="ranking-only-list" aria-label="正解順ランキング"></ol>
+            <p id="ranking-only-status" class="preview-note" role="status"></p>
+            <button id="close-ranking" class="box-button" type="button">閉じる</button>
         </div>
     </dialog>
     <button class="back-to-top" type="button" aria-label="ページ最上部へ" title="ページ最上部へ"><span aria-hidden="true">^</span></button>

@@ -238,3 +238,24 @@ test('maximum zoom remains 500 percent for every device pixel density', async t 
         assert.equal(get('photo-zoom-in').disabled, true);
     });
 });
+
+test('single-question viewer hides navigation and never changes images via keys or swipes', async t => {
+    const { get, pending, open, source, opener } = viewerHarness(t);
+    const photo = { src: 'question.jpg', fullSrc: 'question.jpg', alt: '問題B', width: 1280, height: 720 };
+    open(source, opener, [photo]);
+    assert.equal(get('photo-previous').hidden, true);
+    assert.equal(get('photo-next').hidden, true);
+    get('photo-viewer').emit('keydown', { key: 'ArrowRight' });
+    const stage = get('photo-stage');
+    stage.emit('pointerdown', { pointerType: 'touch', pointerId: 1, clientX: 300, clientY: 350 });
+    stage.emit('pointermove', { pointerType: 'touch', pointerId: 1, clientX: 100, clientY: 350 });
+    stage.emit('pointerup', { pointerType: 'touch', pointerId: 1, clientX: 100, clientY: 350 });
+    assert.equal(get('viewer-image').alt, '問題B');
+    assert.equal(pending.length, 1, 'navigation must not reload or switch the single image');
+    get('photo-close').emit('click');
+    open(source, opener, [photo, { ...photo, alt: '写真2' }]);
+    assert.equal(get('photo-previous').hidden, false);
+    assert.equal(get('photo-next').hidden, false);
+    get('photo-next').emit('click');
+    assert.equal(get('viewer-image').alt, '写真2');
+});

@@ -203,7 +203,7 @@ export function setupPhotoViewer() {
             if (event.key === '+' || event.key === '=') zoom(view.scale * 1.5);
             else if (event.key === '-') zoom(view.scale / 1.5);
             else if (event.key === '0') resetView();
-            else if (view.scale === 1 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) showPhoto(currentPhoto + (event.key === 'ArrowRight' ? 1 : -1));
+            else if (photos.length > 1 && view.scale === 1 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) showPhoto(currentPhoto + (event.key === 'ArrowRight' ? 1 : -1));
             else {
                 view.x += event.key === 'ArrowLeft' ? 60 : event.key === 'ArrowRight' ? -60 : 0;
                 view.y += event.key === 'ArrowUp' ? 60 : event.key === 'ArrowDown' ? -60 : 0;
@@ -237,6 +237,7 @@ export function setupPhotoViewer() {
         view = { scale: 1, x: 0, y: 0 };
         stage.setAttribute('aria-busy', 'true');
         previousPhoto.disabled = nextPhoto.disabled = photos.length < 2;
+        previousPhoto.hidden = nextPhoto.hidden = photos.length < 2;
         fitImage();
         // Load the full-resolution asset only while viewing this photograph.
         const full = new Image();

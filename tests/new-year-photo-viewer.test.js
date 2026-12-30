@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { boundedView, zoomAt, pinchView, maximumZoom, setupPhotoViewer } from '../new-year-quiz-2027/photo-viewer.js';
+import { boundedView, zoomAt, pinchView, setupPhotoViewer } from '../new-year-quiz-2027/photo-viewer.js';
 
 test('zoom keeps the point under the pointer fixed', () => {
     const original = { scale: 1.5, x: -40, y: 20 }, point = { x: 100, y: -50 };
@@ -9,7 +9,7 @@ test('zoom keeps the point under the pointer fixed', () => {
     assert.equal((point.y - original.y) / original.scale, (point.y - result.y) / result.scale);
 });
 
-test('zoomed image edges can reach the stage center while fit view stays centered', () => {
+test('image edges can reach the stage center even at 100 percent', () => {
     const image = { width: 400, height: 225 }, stage = { width: 400, height: 700 };
     const positive = boundedView({ scale: 2, x: 999, y: 999 }, image, stage);
     const negative = boundedView({ scale: 2, x: -999, y: -999 }, image, stage);
@@ -17,7 +17,7 @@ test('zoomed image edges can reach the stage center while fit view stays centere
     assert.deepEqual(negative, { scale: 2, x: -400, y: -225 });
     assert.equal((stage.width - image.width * 2) / 2 + positive.x, stage.width / 2);
     assert.equal((stage.height - image.height * 2) / 2 + negative.y + image.height * 2, stage.height / 2);
-    assert.deepEqual(boundedView({ scale: 1, x: 90, y: 30 }, { width: 400, height: 225 }, { width: 400, height: 700 }), { scale: 1, x: 0, y: 0 });
+    assert.deepEqual(boundedView({ scale: 1, x: 90, y: 30 }, { width: 400, height: 225 }, { width: 400, height: 700 }), { scale: 1, x: 90, y: 30 });
 });
 
 test('pinch doubles the scale and follows movement of the two-finger midpoint', () => {
@@ -26,18 +26,10 @@ test('pinch doubles the scale and follows movement of the two-finger midpoint', 
     assert.deepEqual(pinchView(start, { x: 70, y: 30 }, 100), { scale: 1, x: 20, y: 10 });
 });
 
-test('zoom is restricted to 100–800 percent and excessive pinch stays finite', () => {
+test('zoom is restricted to 100–500 percent and excessive pinch stays finite', () => {
     assert.equal(zoomAt({ scale: 1, x: 0, y: 0 }, .1, { x: 0, y: 0 }).scale, 1);
-    assert.equal(zoomAt({ scale: 2, x: 0, y: 0 }, 100, { x: 0, y: 0 }).scale, 8);
-    assert.deepEqual(pinchView({ view: { scale: 2, x: 0, y: 0 }, center: { x: 0, y: 0 }, distance: 1 }, { x: 10, y: 20 }, 10000), { scale: 8, x: 10, y: 20 });
-});
-
-test('maximum zoom accounts for the source resolution and screen pixel density', () => {
-    const source = { width: 6000, height: 3368 }, fitted = { width: 400, height: 3368 / 15 };
-    assert.equal(maximumZoom(source, fitted, 1), 8);
-    assert.equal(maximumZoom(source, fitted, 3), 5);
-    assert.equal(maximumZoom({ width: 1800, height: 1010 }, fitted, 3), 1010 / (fitted.height * 3));
-    assert.equal(maximumZoom(source, { width: 0, height: 0 }, 3), 1);
+    assert.equal(zoomAt({ scale: 2, x: 0, y: 0 }, 100, { x: 0, y: 0 }).scale, 5);
+    assert.deepEqual(pinchView({ view: { scale: 2, x: 0, y: 0 }, center: { x: 0, y: 0 }, distance: 1 }, { x: 10, y: 20 }, 10000), { scale: 5, x: 10, y: 20 });
 });
 
 function viewerHarness(t, pixelRatio = 1, touchEvents = false) {
@@ -119,12 +111,12 @@ test('popup arrows wrap, reset zoom and ignore stale full-resolution loads', asy
     assert.equal(get('viewer-image').src, undefined);
 });
 
-test('high-density display zooms the preview and respects each source pixel budget', async t => {
+test('high-density display allows 500 percent during and after full image loading', async t => {
     const { get, pending, open, source, opener } = viewerHarness(t, 3);
     open(source, opener);
     get('photo-zoom-in').emit('click');
     assert.equal(get('photo-zoom-reset').textContent, '150%');
-    assert.equal(get('photo-zoom-in').disabled, true);
+    assert.equal(get('photo-zoom-in').disabled, false);
     await pending[0].onload();
     for (let i = 0; i < 12; i++) get('photo-zoom-in').emit('click');
     assert.equal(get('viewer-image').src, './full.webp');
@@ -208,4 +200,41 @@ test('native touch swipes still navigate, buttons remain clickable, and cancella
     stage.emit('touchmove', { changedTouches: [point(2, 100)] });
     stage.emit('touchend', { changedTouches: [point(2, 100)] });
     assert.equal(get('viewer-image').alt, 'photo1');
+});
+
+test('100 percent panning and zoom reset preserve the viewed position instead of centering', async t => {
+    const { get, pending, open, source, opener } = viewerHarness(t);
+    const gallery = [0, 1].map(i => ({ src: `thumb${i}.jpg`, fullSrc: `full${i}.webp`, alt: `photo${i}`, width: 1800, height: 1010 }));
+    open(source, opener, gallery);
+    await pending[0].onload();
+    let now = 0;
+    t.mock.method(performance, 'now', () => now);
+    const stage = get('photo-stage'), image = get('viewer-image');
+    const touch = (type, x, y) => stage.emit(type, { pointerType: 'touch', pointerId: 1, clientX: x, clientY: y });
+    touch('pointerdown', 100, 350);
+    now = 350;
+    touch('pointermove', 200, 390); touch('pointerup', 200, 390);
+    assert.equal(image.alt, 'photo0', 'slow horizontal drag pans rather than changing the photo');
+    assert.match(image.style.transform, /^translate\(100px,/);
+    const fitTransform = image.style.transform;
+    get('photo-zoom-in').emit('click');
+    get('photo-zoom-reset').emit('click');
+    assert.equal(get('photo-zoom-reset').textContent, '100%');
+    assert.equal(image.style.transform, fitTransform, 'reset preserves the viewed location');
+    get('photo-zoom-in').emit('click');
+    get('photo-zoom-out').emit('click');
+    assert.equal(image.style.transform, fitTransform, 'zooming down to 100 percent also preserves location');
+});
+
+test('maximum zoom remains 500 percent for every device pixel density', async t => {
+    for (const dpr of [1, 2, 3, 4]) await t.test(`DPR ${dpr}`, async child => {
+        const { get, pending, open, source, opener } = viewerHarness(child, dpr);
+        open(source, opener);
+        for (let i = 0; i < 10; i++) get('photo-zoom-in').emit('click');
+        assert.equal(get('photo-zoom-reset').textContent, '500%');
+        await pending[0].onload();
+        get('photo-zoom-in').emit('click');
+        assert.equal(get('photo-zoom-reset').textContent, '500%');
+        assert.equal(get('photo-zoom-in').disabled, true);
+    });
 });

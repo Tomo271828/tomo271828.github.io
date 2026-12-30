@@ -1,7 +1,7 @@
 import { normalizeAnswer } from './quiz.js?v=interface-2';
-import { setupRanking } from './ranking.js?v=ranking-link-1';
+import { setupRanking } from './ranking.js?v=viewer-controls-7';
 import { setupCarousel } from './carousel.js?v=touch-pinch-4';
-import { setupPhotoViewer } from './photo-viewer.js?v=viewer-layout-6';
+import { setupPhotoViewer } from './photo-viewer.js?v=viewer-controls-7';
 
 setupCarousel(setupPhotoViewer());
 
@@ -19,3 +19,10 @@ document.addEventListener('input', event => {
     message.textContent = '';
 });
 setupRanking();
+
+for (const button of document.querySelectorAll('.back-to-top')) {
+    button.addEventListener('click', () => {
+        for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+        window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    });
+}

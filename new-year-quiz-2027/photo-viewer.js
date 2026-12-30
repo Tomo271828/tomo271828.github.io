@@ -1,17 +1,11 @@
 const MIN_ZOOM = 1;
-const MAX_ZOOM = 8;
-
-export function maximumZoom(source, fitted, pixelRatio = 1) {
-    if (!fitted.width || !fitted.height) return MIN_ZOOM;
-    const ratio = Math.max(1, pixelRatio);
-    return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, source.width / (fitted.width * ratio), source.height / (fitted.height * ratio)));
-}
+const MAX_ZOOM = 5;
 
 export function boundedView(view, image, stage, limit = MAX_ZOOM) {
     const scale = Math.min(MAX_ZOOM, limit, Math.max(MIN_ZOOM, view.scale));
-    // While zoomed, let each image edge reach the viewing area's center.
-    const maxX = scale > MIN_ZOOM ? image.width * scale / 2 : 0;
-    const maxY = scale > MIN_ZOOM ? image.height * scale / 2 : 0;
+    // At every scale, let each image edge reach the viewing area's center.
+    const maxX = image.width * scale / 2;
+    const maxY = image.height * scale / 2;
     return { scale, x: maxX ? Math.max(-maxX, Math.min(maxX, view.x)) : 0, y: maxY ? Math.max(-maxY, Math.min(maxY, view.y)) : 0 };
 }
 
@@ -40,7 +34,8 @@ export function setupPhotoViewer() {
     let view = { scale: 1, x: 0, y: 0 }, base = { width: 0, height: 0 };
     let gesture = null, opener, oldOverflow, generation = 0, lastTap = null, tapStart = null;
     let usedMultiplePointers = false, lastTouchTime = -Infinity, sourceSize = { width: 1800, height: 1010 };
-    let photos = [], currentPhoto = 0, zoomLimit = 1;
+    let photos = [], currentPhoto = 0;
+    const zoomLimit = MAX_ZOOM;
 
     function localPoint(point) {
         const rect = stage.getBoundingClientRect();
@@ -67,15 +62,12 @@ export function setupPhotoViewer() {
         if (!dialog.open) return;
         const fit = Math.min(stage.clientWidth / sourceSize.width, stage.clientHeight / sourceSize.height, 1);
         base = { width: sourceSize.width * fit, height: sourceSize.height * fit };
-        zoomLimit = maximumZoom(sourceSize, base, globalThis.devicePixelRatio || 1);
         render();
         startGesture();
     }
 
     function resetView() {
-        view = { scale: 1, x: 0, y: 0 };
-        render();
-        startGesture();
+        zoom(MIN_ZOOM);
     }
 
     function zoom(scale, point = { x: 0, y: 0 }) {
@@ -109,7 +101,7 @@ export function setupPhotoViewer() {
         if (capture) stage.setPointerCapture(event.pointerId);
         if (pointers.size === 1) {
             usedMultiplePointers = false;
-            tapStart = { x: event.clientX, y: event.clientY, time: performance.now(), moved: false, scale: view.scale };
+            tapStart = { x: event.clientX, y: event.clientY, time: performance.now(), moved: false, scale: view.scale, centered: Math.abs(view.x) < 1 && Math.abs(view.y) < 1 };
         } else { usedMultiplePointers = true; lastTap = null; }
         stage.classList.add('is-dragging');
         startGesture();
@@ -131,9 +123,9 @@ export function setupPhotoViewer() {
     function releasePointer(event) {
         if (!pointers.has(event.pointerId)) return;
         if (event.pointerType !== 'mouse') lastTouchTime = performance.now();
-        if (event.type === 'pointerup' && pointers.size === 1 && !usedMultiplePointers && tapStart && tapStart.scale === 1 && view.scale === 1 && photos.length > 1) {
+        if (event.type === 'pointerup' && pointers.size === 1 && !usedMultiplePointers && tapStart && event.pointerType !== 'mouse' && tapStart.scale === 1 && tapStart.centered && view.scale === 1 && photos.length > 1) {
             const dx = event.clientX - tapStart.x, dy = event.clientY - tapStart.y;
-            if (performance.now() - tapStart.time < 1000 && Math.abs(dx) >= Math.max(48, stage.clientWidth * .15) && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            if (performance.now() - tapStart.time < 250 && Math.abs(dx) >= Math.max(48, stage.clientWidth * .15) && Math.abs(dx) > Math.abs(dy) * 1.5) {
                 showPhoto(currentPhoto + (dx < 0 ? 1 : -1));
                 return;
             }

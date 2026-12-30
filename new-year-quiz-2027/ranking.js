@@ -80,6 +80,7 @@ export function setupRanking() {
     const nameMessage = document.querySelector('#name-message');
     const nameButton = document.querySelector('#open-name-form');
     const closeButton = document.querySelector('#close-success');
+    const successActions = document.querySelector('.success-actions');
     const rankingLink = document.querySelector('#show-ranking');
     let solver = null, sending = false, savingName = false, openingRanking = false, returnFocus = submit;
     const answerMarks = new Map();
@@ -116,7 +117,7 @@ export function setupRanking() {
         if (!solver) return;
         document.querySelector('#your-rank').textContent = `あなたは ${solver.rank} 番目に正解しました`;
         nameButton.hidden = solver.named || solver.moderated;
-        closeButton.textContent = solver.named || solver.moderated ? '閉じる' : '名を刻まないで閉じる';
+        successActions.hidden = false;
         nameForm.hidden = true;
         nameMessage.textContent = '';
     }
@@ -182,7 +183,11 @@ export function setupRanking() {
         }
     });
 
-    nameButton.addEventListener('click', () => { nameForm.hidden = false; document.querySelector('#display-name').focus(); });
+    nameButton.addEventListener('click', () => {
+        nameForm.hidden = false;
+        successActions.hidden = true;
+        document.querySelector('#display-name').focus();
+    });
     nameForm.addEventListener('submit', async event => {
         event.preventDefault();
         if (savingName) return;

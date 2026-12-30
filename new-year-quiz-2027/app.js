@@ -1,5 +1,5 @@
 import { normalizeAnswer } from './quiz.js?v=interface-2';
-import { setupRanking } from './ranking.js?v=answer-marks-12';
+import { setupRanking } from './ranking.js?v=name-flow-14';
 import { setupCarousel } from './carousel.js?v=touch-pinch-4';
 import { setupPhotoViewer } from './photo-viewer.js?v=page-controls-8';
 
